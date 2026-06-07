@@ -25,17 +25,17 @@ void SceneColdOpen::onEnter(StoryState& story, CompositionGuard& guard) {
     events_.push({VisualEventType::TriggerShockwave, 3.0f, layout::focal(), {}, palette::ArchiveText, "", 1.0f});
 
     towers_ = {
-        {{76, 310}, 34, 96, palette::InstGoogle, palette::AlertRed, "GOOGLE"},
-        {{194, 306}, 34, 100, palette::InstMeta, palette::AlertYellow, "META"},
-        {{112, 334}, 30, 76, palette::InstMicrosoft, palette::AlertRed, "MSFT"},
-        {{158, 338}, 30, 72, palette::InstAmazon, palette::AlertYellow, "AMZN"},
+        {{84, 165}, 30, 64, palette::InstGoogle, palette::AlertRed, "GOOGLE"},
+        {{236, 163}, 30, 68, palette::InstMeta, palette::AlertYellow, "META"},
+        {{124, 178}, 26, 52, palette::InstMicrosoft, palette::AlertRed, "MSFT"},
+        {{196, 180}, 26, 48, palette::InstAmazon, palette::AlertYellow, "AMZN"},
     };
 
     startups_.clear();
     for (int i = 0; i < 16; ++i) {
         const float col = static_cast<float>((i % 4) - 1.5f);
         const float row = static_cast<float>(i / 4);
-        startups_.push_back({layout::CX() + col * 22.0f, 322.0f - row * 18.0f});
+        startups_.push_back({layout::CX() + col * 26.0f, 172.0f - row * 12.0f});
     }
 
     timeline_.setActiveYear(2022);
@@ -62,11 +62,11 @@ void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
     if (sceneTime < 1.2f) {
         for (int i = 0; i < 8; i++) {
             const float a = 0.05f * alpha * motion::pulse(sceneTime + i, 1.0f);
-            DrawCircleLines(px::snap(100 + i * 20), px::snap(200 + (i % 3) * 10), 4, palette::WithAlpha(palette::InstOpenAI, a));
+            DrawCircleLines(px::snap(40 + i * 34), px::snap(80 + (i % 3) * 15), 4, palette::WithAlpha(palette::InstOpenAI, a));
         }
     }
 
-    civ::drawSignalRain(18, layout::CENTER_Y() + 6, 234, layout::CENTER_H() - 18, 28,
+    civ::drawSignalRain(12, layout::CENTER_Y() + 4, px::VW - 24, layout::CENTER_H() - 8, 28,
                         palette::AlertRed, sceneTime, alpha);
     civ::drawCenterReticle(sceneTime, palette::AlertRed, alpha);
 
@@ -88,23 +88,23 @@ void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                              16, 10, flash, alpha * towerT);
     }
 
-    const Rectangle terminal = {24, 98, 222, 118};
+    const Rectangle terminal = {layout::CX() - 100, 60, 200, 80};
     icon::drawChatWindow(terminal, "What changed tech?", 18,
                          motion::pulse(sceneTime, 1.5f), sceneTime, alpha * 0.45f);
 
     icon::drawTokenStream(terminal, motion::smoothstep(0.5f, 2.2f, sceneTime),
                           palette::TerminalWhite, sceneTime, alpha * 0.82f);
-    DrawText("PUBLIC AI", layout::CX() - 22, 228, 6,
+    DrawText("PUBLIC AI", layout::CX() - 22, 145, 6,
              palette::WithAlpha(palette::TerminalWhite, alpha * motion::smoothstep(0.6f, 1.1f, sceneTime)));
-    icon::drawMachineLabel(38, 222, "INTERFACE BREACH", palette::AlertRed,
+    icon::drawMachineLabel(layout::CX() - 80, 140, "INTERFACE BREACH", palette::AlertRed,
                            alpha * motion::smoothstep(0.8f, 1.5f, sceneTime));
-    civ::drawAdoptionCounter(52, 240, 166, story.adoptionLevel, palette::ArchiveText,
+    civ::drawAdoptionCounter(layout::CX() - 60, 155, 120, story.adoptionLevel, palette::ArchiveText,
                              sceneTime, alpha * motion::smoothstep(0.8f, 1.4f, sceneTime));
 
     const float startupT = motion::smoothstep(1.0f, 2.5f, sceneTime);
     for (size_t i = 0; i < startups_.size(); ++i) {
         const float a = alpha * startupT * motion::smoothstep(1.0f + i * 0.05f, 1.4f + i * 0.05f, sceneTime);
-        const float sparkY = startups_[i].y - motion::loop(sceneTime * 2.5f + i * 0.2f, 1.0f) * 40.0f;
+        const float sparkY = startups_[i].y - motion::loop(sceneTime * 2.5f + i * 0.2f, 1.0f) * 30.0f;
         DrawCircle(px::snap(startups_[i].x), px::snap(sparkY), 2,
                    palette::WithAlpha(palette::InstOpenAI, a * (1.0f - motion::loop(sceneTime * 2.5f + i * 0.2f, 1.0f))));
         // Glowing spark trail
@@ -113,8 +113,8 @@ void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
 
     if (beats_.passed("capital_flood", sceneTime)) {
         for (int i = 0; i < 8; ++i) {
-            Vector2 from = {28.0f + i * 22.0f, 96.0f};
-            Vector2 to = {layout::CX() + (i - 3.5f) * 15.0f, 336.0f};
+            Vector2 from = {32.0f + i * 36.0f, 40.0f};
+            Vector2 to = {layout::CX() + (i - 3.5f) * 20.0f, 180.0f};
             AnimatedEdge e(from, to, palette::CapitalGold, EdgeKind::Capital);
             e.setAlpha(alpha * story.capitalIntensity);
             e.update(0.016f, sceneTime);
@@ -123,16 +123,16 @@ void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
     }
 
     if (beats_.passed("chat_multiply", sceneTime)) {
-        for (int i = 0; i < 5; ++i) {
-            const float y = 120.0f + i * 34.0f - motion::loop(sceneTime + i * 0.1f, 1.0f) * 22.0f;
-            icon::drawDoctrineCard({layout::CX() + ((i % 2) ? 74.0f : -74.0f), y},
+        for (int i = 0; i < 4; ++i) {
+            const float y = 70.0f + i * 28.0f - motion::loop(sceneTime + i * 0.1f, 1.0f) * 16.0f;
+            icon::drawDoctrineCard({layout::CX() + ((i % 2) ? 80.0f : -80.0f), y},
                                    "...", palette::InstOpenAI, alpha * 0.55f);
         }
     }
 
     civ::drawEditorialFrame({"2022", "ONE CHATBOT CHANGED TECH.", "WHAT HAPPENED?",
                              "ATTENTION ECONOMY", "ALERTS / CAPITAL / USERS",
-                             "NEW PAYOFF EVERY 1.25S", palette::AlertRed, 0, 5},
+                             "NEW PAYOFF EVERY 1.25S", palette::AlertRed, 0, 0},
                             story, sceneTime, alpha);
     timeline_.setAlpha(alpha);
     timeline_.draw(sceneTime);

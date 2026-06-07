@@ -5,10 +5,11 @@
 #include <string>
 
 enum class PreviewMode {
-    Pocket,     // 240x426 (Internal 120x213, 2x)
-    Small,      // 540x960 (Internal 270x480, 2x)
-    Large,      // 1080x1920 (Internal 270x480, 4x)
-    Raw         // 270x480 (Internal 270x480, 1x)
+    Compact,    // 480x360 (Internal 240x180, 2x)
+    Arcade,     // 640x480 (Internal 320x240, 2x)
+    Export,     // 1440x1080 (Internal 320x240, 4.5x)
+    ExportHQ,   // 1920x1440 (Internal 320x240, 6x)
+    Raw         // 320x240 (Internal 320x240, 1x)
 };
 
 class ResolutionManager {
@@ -44,11 +45,11 @@ private:
     void drawGrid();
     void drawDebugInfo(int activeBeat, int sceneIndex, float sceneTime, float fps);
 
-    PreviewMode mode_ = PreviewMode::Pocket;
+    PreviewMode mode_ = PreviewMode::Arcade;
     bool exportMode_ = false;
     
-    int screenW_ = 240;
-    int screenH_ = 426;
+    int screenW_ = 640;
+    int screenH_ = 480;
     float renderScale_ = 2.0f;
 
     bool showSafeZones_ = false;

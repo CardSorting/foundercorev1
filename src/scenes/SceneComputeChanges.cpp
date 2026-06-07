@@ -7,7 +7,7 @@
 #include "core/Motion.hpp"
 
 SceneComputeChanges::SceneComputeChanges()
-    : openAI_({layout::CX(), 170}, 12, palette::InstOpenAI, "OPENAI", NodeImportance::Major)
+    : openAI_({(float)layout::CX(), 85}, 12, palette::InstOpenAI, "OPENAI", NodeImportance::Major)
     , timeline_(layout::makeTimeline()) {
     openAI_.setEvolution(icon::OpenAIEvolution::Compute);
 }
@@ -27,13 +27,13 @@ void SceneComputeChanges::onEnter(StoryState& story, CompositionGuard& guard) {
     gpuPositions_.clear();
     for (int row = 0; row < 9; ++row) {
         for (int col = 0; col < 4; ++col) {
-            gpuPositions_.push_back({layout::CX() - 48.0f + col * 32.0f, 344.0f - row * 20.0f});
+            gpuPositions_.push_back({layout::CX() - 48.0f + col * 32.0f, 172.0f - row * 10.0f});
         }
     }
     powerLines_.clear();
-    powerLines_.emplace_back(Vector2{layout::CX(), 346}, openAI_.position(), palette::ComputeGreen, EdgeKind::Compute);
-    powerLines_.emplace_back(Vector2{88, 336}, openAI_.position(), palette::ComputeGreen, EdgeKind::Compute);
-    powerLines_.emplace_back(Vector2{182, 336}, openAI_.position(), palette::ComputeGreen, EdgeKind::Compute);
+    powerLines_.emplace_back(Vector2{(float)layout::CX(), 173}, openAI_.position(), palette::ComputeGreen, EdgeKind::Compute);
+    powerLines_.emplace_back(Vector2{104, 168}, openAI_.position(), palette::ComputeGreen, EdgeKind::Compute);
+    powerLines_.emplace_back(Vector2{216, 168}, openAI_.position(), palette::ComputeGreen, EdgeKind::Compute);
     timeline_.setActiveYear(2018);
 }
 
@@ -42,8 +42,8 @@ void SceneComputeChanges::update(float dt, float sceneTime, CameraRig& /*camera*
     const float industrial = motion::smoothstep(2.0f, 8.0f, sceneTime);
     openAI_.setColor(palette::Lerp(palette::InstOpenAI, palette::GPUPurple, industrial * 0.5f));
     if (beats_.passed("node_pull", sceneTime)) {
-        nodePullY_ = motion::lerp(nodePullY_, 30.0f, dt * 2.0f);
-        openAI_.setPosition({layout::CX(), 170.0f + nodePullY_});
+        nodePullY_ = motion::lerp(nodePullY_, 15.0f, dt * 2.0f);
+        openAI_.setPosition({(float)layout::CX(), 85.0f + nodePullY_});
     }
     for (auto& e : powerLines_) {
         e.setTo(openAI_.position());
@@ -66,13 +66,13 @@ void SceneComputeChanges::draw(float sceneTime, float alpha, CameraRig& /*camera
 
     for (int i = 0; i < 6; ++i) {
         const float heat = story.computeIntensity * motion::pulse(sceneTime + i * 0.2f, 1.2f);
-        DrawRectangle(40 + i * 34, 346 - px::snap(heat * 54.0f), 16, px::snap(heat * 54.0f),
+        DrawRectangle(40 + i * 44, 173 - px::snap(heat * 27.0f), 16, px::snap(heat * 27.0f),
                       palette::WithAlpha(palette::AlertRed, alpha * 0.25f));
     }
-    icon::drawInstitutionTowerEx({218, 344}, 28, 122, palette::InstNvidia, palette::ComputeGreen,
+    icon::drawInstitutionTowerEx({258, 172}, 28, 61, palette::InstNvidia, palette::ComputeGreen,
                                  "NVIDIA", sceneTime, story.computeIntensity,
                                  alpha * motion::smoothstep(2.2f, 4.4f, sceneTime) * 0.78f);
-    icon::drawDataCenterRack({layout::CX(), 336}, 120, 42, sceneTime, alpha);
+    icon::drawDataCenterRack({(float)layout::CX(), 168}, 120, 21, sceneTime, alpha);
 
     const int gpuCount = beats_.passed("gpu_multiply", sceneTime)
         ? static_cast<int>(gpuPositions_.size())
@@ -87,13 +87,13 @@ void SceneComputeChanges::draw(float sceneTime, float alpha, CameraRig& /*camera
     for (auto& e : powerLines_) { e.setAlpha(alpha); e.draw(sceneTime); }
     openAI_.setAlpha(alpha);
     openAI_.draw(sceneTime);
-    DrawText("GPU MULTIPLICATION", layout::CX() - 53, 106, 6,
+    DrawText("GPU MULTIPLICATION", layout::CX() - 53, 53, 6,
              palette::WithAlpha(palette::ComputeGreen, alpha * motion::smoothstep(3.0f, 4.0f, sceneTime)));
-    DrawText("HEAT / POWER / SCALE", layout::CX() - 48, 326, 5,
+    DrawText("HEAT / POWER / SCALE", layout::CX() - 48, 163, 5,
              palette::WithAlpha(palette::ArchiveMuted, alpha * story.computeIntensity));
-    icon::drawMachineLabel(38, 118, "LOAD SYNC", palette::ComputeGreen,
+    icon::drawMachineLabel(38, 59, "LOAD SYNC", palette::ComputeGreen,
                            alpha * motion::smoothstep(4.0f, 5.2f, sceneTime));
-    icon::drawMachineLabel(180, 118, "GPU FORTRESS", palette::ComputeGreen,
+    icon::drawMachineLabel(213, 59, "GPU FORTRESS", palette::ComputeGreen,
                            alpha * motion::smoothstep(3.0f, 4.2f, sceneTime));
 
     civ::drawEditorialFrame({"2018", "COMPUTE BECAME GRAVITY.", "INFRASTRUCTURE TOOK OVER.",

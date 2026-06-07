@@ -26,7 +26,7 @@ void SceneTheMission::onEnter(StoryState& story, CompositionGuard& guard) {
         {"ALIGN", 2.094f, palette::ComputeGreen},
         {"HUMAN", 4.189f, palette::NeutralPaperBar},
     };
-    paperPositions_ = {{104, 132}, {166, 152}, {94, 286}, {176, 308}, {layout::CX(), 340}};
+    paperPositions_ = {{114, 72}, {206, 82}, {104, 143}, {216, 154}, {layout::CX(), 170}};
 
     edges_.clear();
     for (const auto& p : paperPositions_) {
@@ -67,18 +67,18 @@ void SceneTheMission::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
     for (const auto& card : cards_) {
         if (!beats_.passed("mission_cards", sceneTime)) continue;
         const float angle = sceneTime * orbitSpeed + card.phase;
-        Vector2 pos = {layout::CX() + std::cos(angle) * 30.0f,
-                       layout::FOCAL_Y() + std::sin(angle) * 74.0f};
+        Vector2 pos = {layout::CX() + std::cos(angle) * 40.0f,
+                       layout::FOCAL_Y() + std::sin(angle) * 50.0f};
         icon::drawDoctrineCard(pos, card.label, card.accent, alpha);
     }
 
     openAI_.setAlpha(alpha);
     openAI_.draw(sceneTime);
-    DrawText("IDEALISM", 26, 116, 5,
+    DrawText("IDEALISM", 26, 60, 5,
              palette::WithAlpha(palette::ArchiveMuted, alpha * motion::smoothstep(0.5f, 1.3f, sceneTime)));
-    DrawText("CONTROL", 206, 116, 5,
+    DrawText("CONTROL", 250, 60, 5,
              palette::WithAlpha(palette::ArchiveMuted, alpha * motion::smoothstep(1.1f, 2.0f, sceneTime)));
-    DrawText("BENEFIT", layout::CX() - 15, 322, 5,
+    DrawText("BENEFIT", layout::CX() - 15, 161, 5,
              palette::WithAlpha(palette::ArchiveMuted, alpha * motion::smoothstep(1.7f, 2.6f, sceneTime)));
 
     civ::drawEditorialFrame({"2016", "THE MISSION", "BUILD AGI SAFELY.",

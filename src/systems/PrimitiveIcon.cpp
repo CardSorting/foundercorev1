@@ -145,7 +145,7 @@ void drawHorizonLine(int y, Color color, float alpha) {
 }
 
 void drawMapContour(float sceneTime, float alpha) {
-    const Vector2 blobs[] = {{112, 150}, {150, 176}, {124, 224}, {164, 262}, {138, 306}, {184, 338}};
+    const Vector2 blobs[] = {{112, 80}, {150, 106}, {124, 134}, {164, 152}, {238, 146}, {264, 118}};
     for (int i = 0; i < 6; ++i) {
         const float r = 18.0f + 3.0f * std::sin(sceneTime * 0.2f + i);
         DrawCircleV(blobs[i], r, palette::WithAlpha(palette::ArchiveGraphite, 0.32f * alpha));

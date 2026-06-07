@@ -108,7 +108,7 @@ void App::run() {
 
     // Initial window size
     InitWindow(config_.width, config_.height,
-               "FOUNDERCORE — Tech History Museum Terminal [9:16]");
+               "FOUNDERCORE — Tech History Museum Terminal [4:3]");
 
     res_.init(config_.exportMode);
     SetTargetFPS(config_.targetFps);

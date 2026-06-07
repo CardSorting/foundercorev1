@@ -18,10 +18,10 @@ void SceneBeforeAIRace::onEnter(StoryState& story, CompositionGuard& guard) {
     beats_.reset();
 
     towers_ = {
-        {{layout::CX(), 340}, 48, 156, palette::InstGoogle, palette::InstGoogle, "GOOGLE"},
-        {{78, 350}, 34, 120, palette::InstMeta, palette::InstMeta, "META"},
-        {{192, 350}, 34, 124, palette::InstMicrosoft, palette::InstMicrosoft, "MSFT"},
-        {{layout::CX(), 354}, 42, 88, palette::InstAmazon, palette::InstAmazon, "AMZN"},
+        {{(float)layout::CX(), 170}, 48, 78, palette::InstGoogle, palette::InstGoogle, "GOOGLE"},
+        {{92, 175}, 34, 60, palette::InstMeta, palette::InstMeta, "META"},
+        {{227, 175}, 34, 62, palette::InstMicrosoft, palette::InstMicrosoft, "MSFT"},
+        {{(float)layout::CX(), 177}, 42, 44, palette::InstAmazon, palette::InstAmazon, "AMZN"},
     };
     timeline_.setActiveYear(2015);
 }
@@ -53,9 +53,9 @@ void SceneBeforeAIRace::draw(float sceneTime, float alpha, CameraRig& /*camera*/
 
     if (beats_.passed("core_scan", sceneTime)) {
         const float scan = motion::smoothstep(5.0f, 7.0f, sceneTime);
-        DrawRectangle(layout::CENTER_BAND_L(), px::snap(184.0f + scan * 118.0f), 162, 2,
+        DrawRectangle(layout::CENTER_BAND_L(), px::snap(92.0f + scan * 59.0f), 296, 2,
                       palette::WithAlpha(palette::ResearchBlue, 0.55f * alpha));
-        DrawText("AI CORES WERE INTERNAL", layout::CX() - 57, 116, 6,
+        DrawText("AI CORES WERE INTERNAL", layout::CX() - 57, 58, 6,
                  palette::WithAlpha(palette::ArchiveMuted, alpha * scan));
     }
 

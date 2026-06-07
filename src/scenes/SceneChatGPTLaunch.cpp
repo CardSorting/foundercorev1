@@ -37,8 +37,8 @@ void SceneChatGPTLaunch::onEnter(StoryState& story, CompositionGuard& guard) {
     userDots_.clear();
     for (int i = 0; i < 170; ++i) {
         const float col = static_cast<float>((i * 37) % 146) - 73.0f;
-        const float row = static_cast<float>(i / 14) * 9.0f;
-        userDots_.push_back({layout::CX() + col, 344.0f - row});
+        const float row = static_cast<float>(i / 14) * 4.5f;
+        userDots_.push_back({(float)layout::CX() + col, 172.0f - row});
     }
     timeline_.addEvent(2022, "CHATGPT", palette::InstOpenAI);
     timeline_.setActiveYear(2022);
@@ -62,7 +62,7 @@ void SceneChatGPTLaunch::draw(float sceneTime, float alpha, CameraRig& camera,
     civ::drawBackdrop(sceneTime, alpha, 5, palette::ArchiveText);
     
     // Planetary Signal Rain - Civilizational Ignition
-    civ::drawSignalRain(12, layout::CENTER_TOP() + 12, 246, layout::CENTER_H() - 24, 60,
+    civ::drawSignalRain(12, layout::CENTER_TOP() + 12, 296, layout::CENTER_H() - 24, 60,
                         palette::TerminalWhite, sceneTime, alpha * story.adoptionLevel);
     
     civ::drawCenterReticle(sceneTime, palette::TerminalWhite, alpha);
@@ -73,7 +73,7 @@ void SceneChatGPTLaunch::draw(float sceneTime, float alpha, CameraRig& camera,
     openAI_.setAlpha(alpha * motion::smoothstep(2.0f, 4.0f, sceneTime));
     openAI_.draw(sceneTime);
 
-    const Rectangle chat = {34, 128, 202, 148};
+    const Rectangle chat = {40, 64, 240, 74};
     const char* prompt = "SYSTEM_INIT: AGI_GOAL_SET";
     const int chars = beats_.passed("prompt_type", sceneTime)
         ? static_cast<int>(motion::clamp01((sceneTime - 0.8f) / 1.2f) * 25) : 0;

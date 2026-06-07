@@ -11,8 +11,8 @@
 #include <string>
 
 struct AppConfig {
-    int width = 540;   // Default to small preview
-    int height = 960;
+    int width = 640;   // Default to arcade preview
+    int height = 480;
     int targetFps = 60;
     bool exportMode = false;
     bool attractLoop = true;

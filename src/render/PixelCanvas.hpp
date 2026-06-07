@@ -1,5 +1,5 @@
 #pragma once
-// 9:16 portrait virtual canvas — 270×480 internal, upscale to 1080×1920.
+// 4:3 arcade virtual canvas — 320x240 internal, upscale to 1440x1080.
 
 #include "raylib.h"
 #include <cmath>

@@ -21,12 +21,12 @@ void SceneAIRaceBegins::onEnter(StoryState& story, CompositionGuard& guard) {
     beats_.reset();
 
     institutions_ = {
-        {{layout::CX(), 140}, 12, palette::InstOpenAI, "OPENAI", NodeImportance::Major},
-        {{layout::CX() - 46.0f, 204}, 9, palette::InstDeepMind, "DEEPMIND", NodeImportance::Standard},
-        {{layout::CX() + 46.0f, 204}, 9, palette::InstAnthropic, "ANTHROPIC", NodeImportance::Standard},
-        {{layout::CX() - 58.0f, 276}, 9, palette::InstMeta, "META", NodeImportance::Standard},
-        {{layout::CX(), 300}, 9, palette::InstMicrosoft, "MSFT", NodeImportance::Standard},
-        {{layout::CX() + 58.0f, 276}, 9, palette::InstNvidia, "NVIDIA", NodeImportance::Standard},
+        {{(float)layout::CX(), 70}, 12, palette::InstOpenAI, "OPENAI", NodeImportance::Major},
+        {{layout::CX() - 46.0f, 102}, 9, palette::InstDeepMind, "DEEPMIND", NodeImportance::Standard},
+        {{layout::CX() + 46.0f, 102}, 9, palette::InstAnthropic, "ANTHROPIC", NodeImportance::Standard},
+        {{layout::CX() - 58.0f, 138}, 9, palette::InstMeta, "META", NodeImportance::Standard},
+        {{layout::CX(), 150}, 9, palette::InstMicrosoft, "MSFT", NodeImportance::Standard},
+        {{layout::CX() + 58.0f, 138}, 9, palette::InstNvidia, "NVIDIA", NodeImportance::Standard},
     };
     institutions_[0].setEvolution(icon::OpenAIEvolution::Nexus);
 
@@ -86,7 +86,7 @@ void SceneAIRaceBegins::draw(float sceneTime, float alpha, CameraRig& /*camera*/
     civ::drawCenterReticle(sceneTime, palette::ResearchBlue, alpha);
     
     // Global Nervous System - Infrastructure Flow
-    civ::drawSignalRain(16, layout::CENTER_TOP() + 16, 238, layout::CENTER_H() - 32, 32,
+    civ::drawSignalRain(16, layout::CENTER_TOP() + 16, 288, layout::CENTER_H() - 32, 32,
                         palette::ResearchBlue, sceneTime, alpha * 0.4f);
 
     const float networkT = motion::smoothstep(0.5f, 3.5f, sceneTime);
@@ -111,20 +111,20 @@ void SceneAIRaceBegins::draw(float sceneTime, float alpha, CameraRig& /*camera*/
     }
 
     if (beats_.passed("edges_pulse", sceneTime)) {
-        icon::drawMachineLabel(30, 118, "CIVILIZATION_REORGANIZE", palette::ResearchBlue,
+        icon::drawMachineLabel(30, 59, "CIVILIZATION_REORGANIZE", palette::ResearchBlue,
                                alpha * motion::smoothstep(2.5f, 3.5f, sceneTime));
-        icon::drawMachineLabel(164, 328, "HISTORICAL_AXIS", palette::ComputeGreen,
+        icon::drawMachineLabel(layout::CX() + 4, 164, "HISTORICAL_AXIS", palette::ComputeGreen,
                                alpha * motion::smoothstep(3.0f, 4.0f, sceneTime));
     }
 
     if (beats_.passed("end_card", sceneTime)) {
         const float finale = motion::smoothstep(9.0f, 10.5f, sceneTime) * alpha;
-        DrawRectangle(18, 304, 234, 46, palette::WithAlpha(palette::ArchiveDark, 0.96f * finale));
-        DrawRectangleLines(18, 304, 234, 46, palette::WithAlpha(palette::ResearchBlue, finale));
+        DrawRectangle(18, 152, 284, 46, palette::WithAlpha(palette::ArchiveDark, 0.96f * finale));
+        DrawRectangleLines(18, 152, 284, 46, palette::WithAlpha(palette::ResearchBlue, finale));
         
-        DrawText("THE MODERN AI RACE", 36, 314, 6, palette::WithAlpha(palette::ArchiveText, finale));
-        DrawText("REDEFINED CIVILIZATION.", 36, 327, 6, palette::WithAlpha(palette::ArchiveText, finale));
-        DrawText("FOUNDERCORE // HISTORICAL_OS", 36, 340, 4,
+        DrawText("THE MODERN AI RACE", 36, 162, 6, palette::WithAlpha(palette::ArchiveText, finale));
+        DrawText("REDEFINED CIVILIZATION.", 36, 175, 6, palette::WithAlpha(palette::ArchiveText, finale));
+        DrawText("FOUNDERCORE // HISTORICAL_OS", 36, 188, 4,
                  palette::WithAlpha(palette::ArchiveMuted, finale));
     }
 

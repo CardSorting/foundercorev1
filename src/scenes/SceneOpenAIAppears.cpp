@@ -25,8 +25,8 @@ void SceneOpenAIAppears::onEnter(StoryState& story, CompositionGuard& guard) {
     constellation_ = false;
 
     towers_ = {
-        {{90, 350}, 26, 92, palette::InstGoogle, palette::InstGoogle, "GOOGLE"},
-        {{180, 350}, 26, 92, palette::InstMeta, palette::InstMeta, "META"},
+        {{100, 180}, 24, 70, palette::InstGoogle, palette::InstGoogle, "GOOGLE"},
+        {{220, 180}, 24, 70, palette::InstMeta, palette::InstMeta, "META"},
     };
     openAI_.setDrawProgress(0.0f);
     founders_ = {
@@ -58,7 +58,7 @@ void SceneOpenAIAppears::draw(float sceneTime, float alpha, CameraRig& /*camera*
                                      sceneTime, 0.2f, alpha * 0.45f);
     }
 
-    icon::drawLoadingRing({layout::CX(), layout::FOCAL_Y()}, 22.0f,
+    icon::drawLoadingRing({layout::CX(), layout::FOCAL_Y()}, 20.0f,
                           motion::clamp01(sceneTime / 1.5f), palette::InstOpenAI, alpha);
 
     openAI_.setAlpha(alpha);
@@ -72,7 +72,7 @@ void SceneOpenAIAppears::draw(float sceneTime, float alpha, CameraRig& /*camera*
         const float side = (founderIndex % 2 == 0) ? -1.0f : 1.0f;
         const float row = static_cast<float>(founderIndex / 2);
         const float pull = constellation_ ? 0.0f : motion::pulse(sceneTime + founderIndex, 1.0f) * 5.0f;
-        Vector2 pos = {layout::CX() + side * (34.0f + pull), layout::FOCAL_Y() - 58.0f + row * 34.0f};
+        Vector2 pos = {layout::CX() + side * (50.0f + pull), layout::FOCAL_Y() - 40.0f + row * 24.0f};
         if (constellation_) {
             DrawLine(px::snap(pos.x), px::snap(pos.y), px::snap(openAI_.position().x),
                      px::snap(openAI_.position().y),

@@ -1,8 +1,8 @@
 #include "render/PixelCanvas.hpp"
 
 namespace px {
-    int VW = 270;
-    int VH = 480;
+    int VW = 320;
+    int VH = 240;
 }
 
 PixelCanvas::~PixelCanvas() { shutdown(); }
@@ -34,7 +34,7 @@ void PixelCanvas::beginDraw() {
 void PixelCanvas::endDraw() {
     EndTextureMode();
 
-    // Nearest-neighbor upscale — crisp pixel art at 1080×1920 (9:16)
+    // Nearest-neighbor upscale — crisp pixel art at 1440x1080 (4:3)
     const Rectangle src = {0, 0, static_cast<float>(px::VW), -static_cast<float>(px::VH)};
     const Rectangle dst = {0, 0, static_cast<float>(screenW_), static_cast<float>(screenH_)};
     DrawTexturePro(target_.texture, src, dst, {0, 0}, 0.0f, WHITE);

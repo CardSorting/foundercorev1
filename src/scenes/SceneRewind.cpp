@@ -52,7 +52,7 @@ void SceneRewind::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
     civ::drawRewindSpine(sceneTime, alpha);
     icon::drawCRTRollback(sceneTime, scrub, alpha);
 
-    const Rectangle ghost = {48, 112, 174, 66};
+    const Rectangle ghost = {layout::CX() - 80, 80, 160, 50};
     icon::drawChatWindow(ghost, "What changed tech?", 18,
                          motion::pulse(sceneTime, 1.5f), sceneTime,
                          alpha * (1.0f - scrub) * 0.46f);
@@ -61,7 +61,7 @@ void SceneRewind::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
     for (int i = 0; i < 12; i++) {
         const float t = motion::loop(-sceneTime * 1.5f + i * 0.08f, 1.0f);
         const float ang = i * 0.523f;
-        const float r = t * 120.0f;
+        const float r = t * 110.0f;
         DrawRectangle(layout::CX() + static_cast<int>(std::cos(ang) * r), 
                       layout::FOCAL_Y() + static_cast<int>(std::sin(ang) * r), 
                       2, 2, palette::WithAlpha(palette::AlertRed, alpha * (1.0f - scrub) * (1.0f - t)));
@@ -69,11 +69,11 @@ void SceneRewind::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
 
     if (beats_.passed("history_lock", sceneTime)) {
         const float lock = motion::smoothstep(2.2f, 3.0f, sceneTime);
-        DrawRectangle(layout::CX() - 46, layout::FOCAL_Y() + 82, 92, 18,
+        DrawRectangle(layout::CX() - 46, layout::FOCAL_Y() + 50, 92, 18,
                       palette::WithAlpha(palette::ArchiveGraphite, 0.9f * alpha * lock));
-        DrawRectangleLines(layout::CX() - 46, layout::FOCAL_Y() + 82, 92, 18,
+        DrawRectangleLines(layout::CX() - 46, layout::FOCAL_Y() + 50, 92, 18,
                            palette::WithAlpha(palette::InstOpenAI, alpha * lock));
-        DrawText("2015 LOCKED", layout::CX() - 34, layout::FOCAL_Y() + 88, 6,
+        DrawText("2015 LOCKED", layout::CX() - 34, layout::FOCAL_Y() + 56, 6,
                  palette::WithAlpha(palette::ArchiveText, alpha * lock));
     }
 
