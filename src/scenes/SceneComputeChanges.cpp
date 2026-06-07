@@ -1,0 +1,78 @@
+#include "scenes/SceneComputeChanges.hpp"
+#include "systems/PrimitiveIcon.hpp"
+#include "systems/Placard.hpp"
+#include "render/Palette.hpp"
+#include "core/Layout.hpp"
+#include "core/Motion.hpp"
+
+SceneComputeChanges::SceneComputeChanges()
+    : openAI_({layout::CX, layout::FOCAL_Y - 40}, 12, palette::InstOpenAI, "OPENAI", NodeImportance::Major)
+    , timeline_(layout::makeTimeline()) {}
+
+void SceneComputeChanges::onEnter(StoryState& story, CompositionGuard& guard) {
+    Scene::onEnter(story, guard);
+    beats_.clear();
+    beats_.beat("gpu_rise", 1.0f);
+    beats_.beat("gpu_multiply", 3.0f);
+    beats_.beat("power_thicken", 6.0f);
+    beats_.beat("node_pull", 7.5f);
+    beats_.reset();
+    nodePullY_ = 0.0f;
+
+    gpuPositions_.clear();
+    for (int row = 0; row < 4; ++row) {
+        for (int col = 0; col < 6; ++col) {
+            gpuPositions_.push_back({12.0f + col * 42.0f, 320.0f + row * 18.0f});
+        }
+    }
+    powerLines_.emplace_back(Vector2{layout::CX, 380}, openAI_.position(), palette::ComputeGreen, EdgeKind::Compute);
+    powerLines_.emplace_back(Vector2{40, 360}, openAI_.position(), palette::ComputeGreen, EdgeKind::Compute);
+    powerLines_.emplace_back(Vector2{230, 360}, openAI_.position(), palette::ComputeGreen, EdgeKind::Compute);
+    timeline_.setActiveYear(2018);
+}
+
+void SceneComputeChanges::update(float dt, float sceneTime, CameraRig& /*camera*/,
+                                 StoryState& story, CompositionGuard& /*guard*/) {
+    const float industrial = motion::smoothstep(2.0f, 8.0f, sceneTime);
+    openAI_.setColor(palette::Lerp(palette::InstOpenAI, palette::GPUPurple, industrial * 0.5f));
+    if (beats_.passed("node_pull", sceneTime)) {
+        nodePullY_ = motion::lerp(nodePullY_, 30.0f, dt * 2.0f);
+        openAI_.setPosition({layout::CX, layout::FOCAL_Y - 40 + nodePullY_});
+    }
+    for (auto& e : powerLines_) {
+        e.setTo(openAI_.position());
+        e.setDrawProgress(motion::smoothstep(4.0f, 7.0f, sceneTime));
+        e.update(dt, sceneTime);
+    }
+    story.lerpToward(dt, 0.25f, 0.1f, 0.2f, 0.85f, 3.0f);
+    openAI_.update(dt, sceneTime);
+    timeline_.update(dt, sceneTime);
+}
+
+void SceneComputeChanges::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
+                               const StoryState& story) {
+    icon::drawGridBackground(sceneTime, alpha);
+
+    DrawText("COMPUTE BECAME", layout::CX - 38, layout::CAPTION_Y, 6,
+             palette::WithAlpha(palette::ArchiveText, alpha));
+    DrawText("THE CONSTRAINT.", layout::CX - 40, layout::CAPTION_Y + 10, 6,
+             palette::WithAlpha(palette::ComputeGreen, alpha));
+
+    icon::drawDataCenterRack({layout::CX, 400}, 80, 36, sceneTime, alpha);
+
+    const int gpuCount = beats_.passed("gpu_multiply", sceneTime)
+        ? static_cast<int>(gpuPositions_.size())
+        : static_cast<int>(gpuPositions_.size() / 2);
+
+    for (int i = 0; i < gpuCount; ++i) {
+        const float appear = motion::delayedLerp(0.0f, 1.0f, sceneTime, 1.0f + i * 0.03f, 0.25f);
+        const float heat = story.computeIntensity * motion::pulse(sceneTime + i * 0.1f, 1.5f);
+        icon::drawGpuBlock(gpuPositions_[i], 14, 10, palette::GPUPurple, sceneTime, heat, alpha * appear);
+    }
+
+    for (auto& e : powerLines_) { e.setAlpha(alpha); e.draw(sceneTime); }
+    openAI_.setAlpha(alpha);
+    openAI_.draw(sceneTime);
+    timeline_.setAlpha(alpha);
+    timeline_.draw(sceneTime);
+}
