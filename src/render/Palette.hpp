@@ -16,27 +16,29 @@ inline constexpr Color ArchiveMuted       = {75, 88, 115, 255};
 inline constexpr Color ArchiveText        = {220, 228, 240, 255};
 
 // ResearchBlue — OpenAI / lab / research (Academic Optimism)
-inline constexpr Color ResearchBlue       = {60, 160, 240, 255};
-inline constexpr Color ResearchBlueDim    = {30, 80, 140, 255};
-inline constexpr Color ResearchBlueGlow   = {100, 190, 255, 140};
+inline constexpr Color ResearchBlue       = {50, 140, 255, 255};
+inline constexpr Color ResearchBlueDim    = {25, 70, 140, 255};
+inline constexpr Color ResearchBlueGlow   = {120, 190, 255, 140};
 
-// CapitalGold — investor / funding flows (Market Momentum)
-inline constexpr Color CapitalGold        = {240, 190, 40, 255};
-inline constexpr Color CapitalGoldDim     = {160, 120, 20, 255};
+// CapitalGold — investor / funding flows (Investment Pressure)
+inline constexpr Color CapitalGold        = {255, 190, 30, 255};
+inline constexpr Color CapitalGoldDim     = {160, 110, 10, 255};
 
-// AlertRed — panic / competitive pressure (Alert/Panic)
-inline constexpr Color AlertRed           = {240, 50, 60, 255};
-inline constexpr Color AlertRedDim        = {140, 30, 40, 255};
-inline constexpr Color AlertYellow          = {250, 210, 40, 255};
+// AlertRed — panic / competitive pressure (Industry Escalation)
+inline constexpr Color AlertRed           = {255, 40, 60, 255};
+inline constexpr Color AlertRedDim        = {140, 20, 30, 255};
+inline constexpr Color AlertYellow          = {255, 220, 0, 255};
 
-// ComputeGreen — terminal / systems / infrastructure (Compute/Industrial)
-inline constexpr Color ComputeGreen       = {40, 220, 140, 255};
-inline constexpr Color ComputeGreenDim    = {20, 120, 70, 255};
-inline constexpr Color TerminalGreen        = {100, 255, 160, 255};
+// InfrastructureGreen — Compute / Industrial (GPU Gravity)
+inline constexpr Color InfrastructureGreen    = {0, 255, 120, 255};
+inline constexpr Color InfrastructureGreenDim = {0, 100, 50, 255};
+inline constexpr Color ComputeGreen           = InfrastructureGreen;
+inline constexpr Color ComputeGreenDim        = InfrastructureGreenDim;
+inline constexpr Color TerminalGreen          = {100, 255, 160, 255};
 
-// CloudViolet — cloud partnership / scale (Platform Shift)
-inline constexpr Color CloudViolet          = {140, 80, 250, 255};
-inline constexpr Color CloudVioletDim       = {80, 40, 160, 255};
+// CloudViolet — cloud partnership / scale (Platform Consolidation)
+inline constexpr Color CloudViolet          = {160, 80, 255, 255};
+inline constexpr Color CloudVioletDim       = {80, 30, 160, 255};
 
 // NeutralPaper — documents / historical records (Idealism)
 inline constexpr Color NeutralPaper         = {235, 230, 210, 255};

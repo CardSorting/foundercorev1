@@ -78,78 +78,75 @@ void drawPayoffMeter(float sceneTime, int density, Color accent, float alpha) {
 
 void drawFooterSystem(const EditorialCue& cue, const StoryState& story,
                       float sceneTime, float alpha) {
+    // Vertical Monumentalism - The Context Slab
     DrawRectangle(0, layout::CONTEXT_Y, px::VW, layout::CONTEXT_H,
-                  palette::WithAlpha(palette::ArchiveGraphite, 0.88f * alpha));
-    DrawRectangle(0, layout::CONTEXT_Y, px::VW, 1,
-                  palette::WithAlpha(palette::ArchiveText, 0.12f * alpha));
+                  palette::WithAlpha(palette::ArchiveDark, 0.95f * alpha));
+    DrawRectangle(0, layout::CONTEXT_Y, px::VW, 2,
+                  palette::WithAlpha(palette::ArchiveText, 0.2f * alpha));
     
-    // Bottom accent bar
-    DrawRectangle(0, px::VH - 4, px::VW, 4, palette::WithAlpha(cue.accent, 0.25f * alpha));
+    // Industrial Accent Bar
+    DrawRectangle(0, px::VH - 6, px::VW, 6, palette::WithAlpha(cue.accent, 0.35f * alpha));
 
-    char sceneBuf[24];
-    std::snprintf(sceneBuf, sizeof(sceneBuf), "ARCADE_SYS_%02d", cue.sceneNumber);
-    drawMicroLedger(12, layout::CONTEXT_Y + 12, "TERMINAL", sceneBuf, cue.accent, alpha);
+    char sceneBuf[32];
+    std::snprintf(sceneBuf, sizeof(sceneBuf), "HISTORICAL_RECORD_%02d", cue.sceneNumber);
+    drawMicroLedger(12, layout::CONTEXT_Y + 12, "ARCHIVE_SYS", sceneBuf, cue.accent, alpha);
 
-    drawMicroLedger(12, layout::CONTEXT_Y + 28, "OPERATOR",
-                    story.activeInstitution ? story.activeInstitution : "ROOT", cue.accent, alpha);
-    drawMicroLedger(112, layout::CONTEXT_Y + 12, "REGIME",
-                    story.activeConcept ? story.activeConcept : "HISTORY", cue.accent, alpha);
-    drawMicroLedger(112, layout::CONTEXT_Y + 28, "CHRONO",
-                    cue.year ? cue.year : "----", cue.accent, alpha);
+    drawMicroLedger(12, layout::CONTEXT_Y + 32, "INSTITUTION",
+                    story.activeInstitution ? story.activeInstitution : "ROOT_OS", cue.accent, alpha);
+    drawMicroLedger(124, layout::CONTEXT_Y + 12, "STRATEGIC_ERA",
+                    story.activeConcept ? story.activeConcept : "CIVILIZATION", cue.accent, alpha);
+    drawMicroLedger(124, layout::CONTEXT_Y + 32, "CHRONOLOGY",
+                    cue.year ? cue.year : "PRE_ERA", cue.accent, alpha);
 
-    // Active diagnostic pulses
-    for (int i = 0; i < 3; i++) {
-        const float ledPulse = motion::pulse(sceneTime + i, 2.0f);
-        DrawRectangle(px::VW - 45 + i * 12, layout::CONTEXT_Y + 12, 8, 4, palette::WithAlpha(cue.accent, alpha * (0.2f + ledPulse * 0.6f)));
+    // Active Systems Heartbeat
+    for (int i = 0; i < 4; i++) {
+        const float ledPulse = motion::pulse(sceneTime * 1.2f + i * 0.4f, 2.0f);
+        DrawRectangle(px::VW - 60 + i * 14, layout::CONTEXT_Y + 12, 10, 5, palette::WithAlpha(cue.accent, alpha * (0.3f + ledPulse * 0.7f)));
     }
 
-    tinyText(cue.footerLeft ? cue.footerLeft : "EDITORIAL CORE SYNCED",
-             12, layout::CONTEXT_Y + 46, palette::WithAlpha(palette::ArchiveMuted, 0.95f * alpha));
-    tinyText(cue.footerRight ? cue.footerRight : "PIXEL_PASS_ACTIVE",
-             142, layout::CONTEXT_Y + 46, palette::WithAlpha(palette::ArchiveMuted, 0.95f * alpha));
-
-    char clockBuf[24];
-    std::snprintf(clockBuf, sizeof(clockBuf), "FRAME_%06d", static_cast<int>(sceneTime * 60.0f));
-    tinyText(clockBuf, 212, layout::CONTEXT_Y + 46,
-             palette::WithAlpha(cue.accent, 0.78f * alpha));
+    char clockBuf[32];
+    std::snprintf(clockBuf, sizeof(clockBuf), "TL_SIG_0x%06X", static_cast<int>(sceneTime * 1000.0f) % 0xFFFFFF);
+    tinyText(clockBuf, 206, layout::CONTEXT_Y + 32, palette::WithAlpha(cue.accent, 0.85f * alpha));
     
-    microGraph(212, layout::CONTEXT_Y + 12, 42, cue.accent, sceneTime, alpha);
+    microGraph(206, layout::CONTEXT_Y + 44, 46, cue.accent, sceneTime, alpha);
 
-    // Power/System levels
-    bar(12, layout::CONTEXT_Y + 58, 46, story.tensionLevel, palette::AlertRed, alpha);
-    bar(70, layout::CONTEXT_Y + 58, 46, story.adoptionLevel, palette::ArchiveText, alpha);
-    bar(128, layout::CONTEXT_Y + 58, 46, story.capitalIntensity, palette::CapitalGold, alpha);
-    bar(186, layout::CONTEXT_Y + 58, 46, story.computeIntensity, palette::ComputeGreen, alpha);
+    // Civilization-Scale Metrics
+    const int barY = layout::CONTEXT_Y + 68;
+    bar(12, barY, 52, story.tensionLevel, palette::AlertRed, alpha);
+    bar(74, barY, 52, story.adoptionLevel, palette::ArchiveText, alpha);
+    bar(136, barY, 52, story.capitalIntensity, palette::CapitalGold, alpha);
+    bar(198, barY, 52, story.computeIntensity, palette::ComputeGreen, alpha);
     
-    tinyText("TEN", 12, layout::CONTEXT_Y + 65, palette::WithAlpha(palette::ArchiveMuted, 0.65f * alpha));
-    tinyText("ADP", 70, layout::CONTEXT_Y + 65, palette::WithAlpha(palette::ArchiveMuted, 0.65f * alpha));
-    tinyText("CAP", 128, layout::CONTEXT_Y + 65, palette::WithAlpha(palette::ArchiveMuted, 0.65f * alpha));
-    tinyText("GPU", 186, layout::CONTEXT_Y + 65, palette::WithAlpha(palette::ArchiveMuted, 0.65f * alpha));
+    tinyText("TNS", 12, barY + 6, palette::WithAlpha(palette::ArchiveMuted, 0.75f * alpha));
+    tinyText("ADP", 74, barY + 6, palette::WithAlpha(palette::ArchiveMuted, 0.75f * alpha));
+    tinyText("CAP", 136, barY + 6, palette::WithAlpha(palette::ArchiveMuted, 0.75f * alpha));
+    tinyText("GPU", 198, barY + 6, palette::WithAlpha(palette::ArchiveMuted, 0.75f * alpha));
 
-    const int scanX = 12 + px::snap(motion::loop(sceneTime * 0.12f, 1.0f) * 220.0f);
-    DrawRectangle(scanX, layout::CONTEXT_Y + 2, 1, 62,
-                  palette::WithAlpha(cue.accent, 0.22f * alpha));
+    // Scanning Instrument Line
+    const int scanX = 12 + px::snap(motion::loop(sceneTime * 0.1f, 1.0f) * 236.0f);
+    DrawRectangle(scanX, layout::CONTEXT_Y + 4, 1, 74, palette::WithAlpha(cue.accent, 0.28f * alpha));
 }
 
 void drawEditorialStrike(const EditorialCue& cue, float sceneTime, float alpha) {
+    // The Narrative Slab
     DrawRectangle(0, layout::TOP_Y, px::VW, layout::TOP_H,
-                  palette::WithAlpha(palette::ArchiveDark, 0.78f * alpha));
-    DrawRectangle(0, 0, 5, layout::TOP_H, palette::WithAlpha(cue.accent, 0.9f * alpha));
+                  palette::WithAlpha(palette::ArchiveDark, 0.9f * alpha));
+    DrawRectangle(0, 0, 8, layout::TOP_H, palette::WithAlpha(cue.accent, 0.95f * alpha));
 
     if (cue.year) {
-        DrawText(cue.year, 13, layout::HEADER_Y, 9,
+        DrawText(cue.year, 16, layout::HEADER_Y - 2, 10,
                  palette::WithAlpha(cue.accent, alpha));
     }
 
-    const int headlineSize = cue.headline && std::strlen(cue.headline) > 20 ? 8 : 10;
-    textCentered(cue.headline, layout::HEADER_Y + 16, headlineSize,
+    const int headlineSize = cue.headline && std::strlen(cue.headline) > 18 ? 10 : 12;
+    textCentered(cue.headline, layout::HEADER_Y + 20, headlineSize,
                  palette::WithAlpha(palette::ArchiveText, alpha));
-    textCentered(cue.emotion, layout::CAPTION_Y, 5,
-                 palette::WithAlpha(palette::ArchiveMuted, 0.95f * alpha));
+    textCentered(cue.emotion, layout::CAPTION_Y + 4, 6,
+                 palette::WithAlpha(palette::ArchiveMuted, 0.98f * alpha));
 
     const float strike = payoffPulse(sceneTime, 1.25f);
-    DrawRectangle(0, layout::TOP_H - 3, px::snap(px::VW * strike), 2,
-                  palette::WithAlpha(cue.accent, 0.82f * alpha));
+    DrawRectangle(0, layout::TOP_H - 4, px::snap(px::VW * strike), 3,
+                  palette::WithAlpha(cue.accent, 0.9f * alpha));
 }
 
 } // namespace
@@ -166,44 +163,37 @@ float impactAfter(float sceneTime, float trigger, float duration) {
 void drawBackdrop(float sceneTime, float alpha, int density, Color accent) {
     DrawRectangle(0, 0, px::VW, px::VH, palette::WithAlpha(palette::ArchiveDark, alpha));
 
-    const int step = std::max(8, 20 - density * 3);
-    const int drift = px::snap(motion::loop(sceneTime * 0.018f, 1.0f) * step);
+    // Vertical Monumentalism - Primary Architecture
+    const int step = std::max(12, 24 - density * 2);
+    const int drift = px::snap(motion::loop(sceneTime * 0.012f, 1.0f) * step);
+    
+    // The Historical Grid
     for (int x = -step + drift; x < px::VW; x += step) {
-        DrawLine(x, layout::CENTER_Y, x, layout::SAFE_Y,
-                 palette::WithAlpha(palette::ArchiveGrid, (0.35f + density * 0.06f) * alpha));
+        DrawLine(x, layout::CENTER_TOP, x, layout::CENTER_BOTTOM,
+                 palette::WithAlpha(palette::ArchiveGrid, (0.25f + density * 0.05f) * alpha));
     }
-    for (int y = layout::CENTER_Y; y < layout::SAFE_Y; y += step) {
+    for (int y = layout::CENTER_TOP; y < layout::CENTER_BOTTOM; y += step) {
         DrawLine(0, y, px::VW, y,
-                 palette::WithAlpha(palette::ArchiveGrid, (0.26f + density * 0.04f) * alpha));
+                 palette::WithAlpha(palette::ArchiveGrid, (0.18f + density * 0.04f) * alpha));
     }
 
-    for (int y = layout::CENTER_Y + 4; y < layout::SAFE_Y; y += 9) {
-        DrawLine(0, y, px::VW, y, palette::WithAlpha(BLACK, 0.08f * alpha));
-    }
+    // Central Nervous System Rails
+    DrawRectangle(layout::CX - 24, layout::CENTER_TOP, 1, layout::CENTER_H, palette::WithAlpha(palette::ArchiveGrid, 0.15f * alpha));
+    DrawRectangle(layout::CX + 24, layout::CENTER_TOP, 1, layout::CENTER_H, palette::WithAlpha(palette::ArchiveGrid, 0.15f * alpha));
 
-    ditherBand(0, layout::CENTER_Y, 38, layout::CENTER_H,
-               palette::ArchiveMuted, px::snap(sceneTime * 6.0f), alpha * 0.34f);
-    ditherBand(px::VW - 38, layout::CENTER_Y, 38, layout::CENTER_H,
-               palette::ArchiveMuted, px::snap(sceneTime * 6.0f) + 2, alpha * 0.28f);
-    DrawRectangle(0, layout::CENTER_Y, 10, layout::CENTER_H,
-                  palette::WithAlpha(BLACK, 0.18f * alpha));
-    DrawRectangle(px::VW - 10, layout::CENTER_Y, 10, layout::CENTER_H,
-                  palette::WithAlpha(BLACK, 0.18f * alpha));
+    // Information Density - Tier 3 Micro-Machine Life
+    ditherBand(0, layout::CENTER_Y, 42, layout::CENTER_H,
+               palette::ArchiveMuted, px::snap(sceneTime * 8.0f), alpha * 0.38f);
+    ditherBand(px::VW - 42, layout::CENTER_Y, 42, layout::CENTER_H,
+               palette::ArchiveMuted, px::snap(sceneTime * 8.0f) + 2, alpha * 0.32f);
 
-    const int microRows = 7 + density * 2;
-    for (int i = 0; i < microRows; ++i) {
-        const int x = 8 + (i * 37) % (px::VW - 28);
-        const int y = layout::CENTER_Y + 8 + (i * 29) % (layout::CENTER_H - 28);
-        const float blink = motion::pulse(sceneTime + i * 0.41f, 0.75f);
-        DrawRectangle(x, y, 8 + (i % 4) * 5, 1,
-                      palette::WithAlpha(palette::ArchiveMuted, alpha * (0.06f + blink * 0.08f)));
-    }
-
-    for (int i = 0; i < density; ++i) {
-        const int x = 14 + i * 23;
-        microGraph(x, layout::CENTER_BOTTOM - 18 - (i % 2) * 11, 20,
-                   i % 2 ? palette::ArchiveMuted : palette::ResearchBlue,
-                   sceneTime + i, alpha * 0.35f);
+    const int microNodes = 8 + density * 3;
+    for (int i = 0; i < microNodes; ++i) {
+        const int x = 12 + (i * 43) % (px::VW - 24);
+        const int y = layout::CENTER_TOP + 12 + (i * 31) % (layout::CENTER_H - 24);
+        const float blink = motion::pulse(sceneTime + i * 0.35f, 0.8f);
+        DrawRectangle(x, y, 6 + (i % 3) * 8, 1,
+                      palette::WithAlpha(palette::ArchiveMuted, alpha * (0.05f + blink * 0.1f)));
     }
 
     life::drawAmbient(life::ambientTime(), alpha, density);
@@ -225,29 +215,26 @@ void drawEditorialFrame(const EditorialCue& cue, const StoryState& story,
 }
 
 void drawCenterReticle(float sceneTime, Color accent, float alpha) {
-    const int pulse = px::snap(payoffPulse(sceneTime, 1.25f) * 6.0f);
+    const int pulse = px::snap(payoffPulse(sceneTime, 1.25f) * 8.0f);
     const int x = layout::CX;
     const int y = layout::FOCAL_Y;
 
-    // Sacred Pillar - Vertical Gravity
-    DrawRectangle(x - 1, layout::CENTER_TOP, 2, layout::CENTER_H, palette::WithAlpha(accent, 0.12f * alpha));
+    // The Sacred Pillar - History Gravity
+    DrawRectangle(x - 2, layout::CENTER_TOP, 4, layout::CENTER_H, palette::WithAlpha(accent, 0.08f * alpha));
+    DrawRectangle(x - 1, layout::CENTER_TOP, 2, layout::CENTER_H, palette::WithAlpha(palette::SignalWhite, 0.12f * alpha));
     
-    // Horizontal Crosshairs
-    DrawRectangle(layout::CENTER_BAND_L, y, 40 + pulse, 1,
-                  palette::WithAlpha(accent, 0.28f * alpha));
-    DrawRectangle(layout::CENTER_BAND_R - 40 - pulse, y, 40 + pulse, 1,
-                  palette::WithAlpha(accent, 0.28f * alpha));
+    // Strategic Crosshairs
+    DrawRectangle(layout::CENTER_BAND_L, y, 48 + pulse, 1, palette::WithAlpha(accent, 0.35f * alpha));
+    DrawRectangle(layout::CENTER_BAND_R - 48 - pulse, y, 48 + pulse, 1, palette::WithAlpha(accent, 0.35f * alpha));
 
-    // Vertical Accents
-    DrawRectangle(x, layout::CENTER_TOP, 1, 32 + pulse,
-                  palette::WithAlpha(accent, 0.24f * alpha));
-    DrawRectangle(x, layout::CENTER_BOTTOM - 32 - pulse, 1, 32 + pulse,
-                  palette::WithAlpha(accent, 0.24f * alpha));
+    // Institutional Lock Accents
+    DrawRectangle(x - 16, layout::CENTER_TOP, 32, 2, palette::WithAlpha(accent, 0.4f * alpha));
+    DrawRectangle(x - 16, layout::CENTER_BOTTOM - 2, 32, 2, palette::WithAlpha(accent, 0.4f * alpha));
 
-    // Gravitational Core
-    DrawCircleLines(x, y, 12 + pulse / 2, palette::WithAlpha(accent, 0.35f * alpha));
-    if (pulse > 4) {
-        DrawCircle(x, y, 2, palette::WithAlpha(palette::SignalWhite, alpha));
+    // Gravitational Core Ignition
+    DrawCircleLines(x, y, 16 + pulse / 2, palette::WithAlpha(accent, 0.45f * alpha));
+    if (pulse > 5) {
+        drawPixelBloom({(float)x, (float)y}, 12, palette::SignalWhite, alpha);
     }
 }
 

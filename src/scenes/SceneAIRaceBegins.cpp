@@ -72,28 +72,26 @@ void SceneAIRaceBegins::update(float dt, float sceneTime, CameraRig& /*camera*/,
 void SceneAIRaceBegins::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                              const StoryState& story) {
     civ::drawBackdrop(sceneTime, alpha, 4, palette::ResearchBlue);
-    icon::drawMapContour(sceneTime, alpha * 0.4f);
+    icon::drawMapContour(sceneTime, alpha * 0.35f);
     
-    // Command Map Aesthetics
-    DrawRectangleLines(10, 10, px::VW - 20, px::VH - 20, palette::WithAlpha(palette::ResearchBlue, 0.15f * alpha));
+    // Command Map Strategic Framing
+    DrawRectangleLines(10, 10, px::VW - 20, px::VH - 20, palette::WithAlpha(palette::ResearchBlue, 0.12f * alpha));
     for (int i = 0; i < 4; i++) {
-        const int cornerX = (i % 2) ? px::VW - 30 : 10;
-        const int cornerY = (i / 2) ? px::VH - 30 : 10;
-        DrawRectangle(cornerX, cornerY, 20, 2, palette::WithAlpha(palette::ResearchBlue, 0.4f * alpha));
-        DrawRectangle(cornerX, cornerY, 2, 20, palette::WithAlpha(palette::ResearchBlue, 0.4f * alpha));
+        const int cornerX = (i % 2) ? px::VW - 34 : 14;
+        const int cornerY = (i / 2) ? px::VH - 34 : 14;
+        DrawRectangle(cornerX, cornerY, 24, 2, palette::WithAlpha(palette::ResearchBlue, 0.45f * alpha));
+        DrawRectangle(cornerX, cornerY, 2, 24, palette::WithAlpha(palette::ResearchBlue, 0.45f * alpha));
     }
 
     civ::drawCenterReticle(sceneTime, palette::ResearchBlue, alpha);
-    civ::drawSignalRain(20, layout::CENTER_Y + 8, 230, layout::CENTER_H - 18, 28,
-                        palette::ResearchBlue, sceneTime, alpha * 0.5f);
-
-    // Institutional Nervous System Connections
-    DrawLine(layout::CX, 154, layout::CX, 330,
-             palette::WithAlpha(palette::ResearchBlueDim, alpha * 0.35f));
+    
+    // Global Nervous System - Infrastructure Flow
+    civ::drawSignalRain(16, layout::CENTER_TOP + 16, 238, layout::CENTER_H - 32, 32,
+                        palette::ResearchBlue, sceneTime, alpha * 0.4f);
 
     const float networkT = motion::smoothstep(0.5f, 3.5f, sceneTime);
     for (auto& e : network_) { 
-        e.setAlpha(alpha * networkT * 0.72f); 
+        e.setAlpha(alpha * networkT * 0.75f); 
         e.draw(sceneTime); 
     }
 
@@ -103,34 +101,36 @@ void SceneAIRaceBegins::draw(float sceneTime, float alpha, CameraRig& /*camera*/
         institutions_[i].setAlpha(alpha * appear);
         institutions_[i].draw(sceneTime);
         
-        // Command map labels
-        if (appear > 0.8f) {
+        // Institutional Lock-in Telemetry
+        if (appear > 0.82f) {
             char meta[32];
-            std::snprintf(meta, sizeof(meta), "SECTOR_%02d", (int)i);
-            DrawText(meta, institutions_[i].position().x + 12, institutions_[i].position().y - 4, 4, palette::WithAlpha(palette::ArchiveMuted, 0.6f * alpha));
+            std::snprintf(meta, sizeof(meta), "STRAT_NODE_%02X", (int)i * 13);
+            DrawText(meta, institutions_[i].position().x + 14, institutions_[i].position().y - 5, 4, 
+                     palette::WithAlpha(palette::ArchiveMuted, 0.55f * alpha));
         }
     }
 
     if (beats_.passed("edges_pulse", sceneTime)) {
-        icon::drawMachineLabel(30, 118, "CIVILIZATION_ACTORS", palette::ResearchBlue,
-                               alpha * motion::smoothstep(2.5f, 3.4f, sceneTime));
-        icon::drawMachineLabel(168, 328, "HISTORY_MAP", palette::ComputeGreen,
-                               alpha * motion::smoothstep(3.2f, 4.2f, sceneTime));
+        icon::drawMachineLabel(30, 118, "CIVILIZATION_REORGANIZE", palette::ResearchBlue,
+                               alpha * motion::smoothstep(2.5f, 3.5f, sceneTime));
+        icon::drawMachineLabel(164, 328, "HISTORICAL_AXIS", palette::ComputeGreen,
+                               alpha * motion::smoothstep(3.0f, 4.0f, sceneTime));
     }
 
     if (beats_.passed("end_card", sceneTime)) {
-        const float finale = motion::smoothstep(7.0f, 8.5f, sceneTime) * alpha;
-        DrawRectangle(22, 306, 226, 42, palette::WithAlpha(palette::ArchiveGraphite, 0.92f * finale));
-        DrawRectangleLines(22, 306, 226, 42, palette::WithAlpha(palette::ResearchBlue, finale));
-        DrawText("THE MODERN AI RACE", 38, 315, 6, palette::WithAlpha(palette::ArchiveText, finale));
-        DrawText("HAD BEGUN.", 38, 328, 6, palette::WithAlpha(palette::ArchiveText, finale));
-        DrawText("FOUNDERCORE // CIVILIZATION OS", 38, 341, 4,
+        const float finale = motion::smoothstep(9.0f, 10.5f, sceneTime) * alpha;
+        DrawRectangle(18, 304, 234, 46, palette::WithAlpha(palette::ArchiveDark, 0.96f * finale));
+        DrawRectangleLines(18, 304, 234, 46, palette::WithAlpha(palette::ResearchBlue, finale));
+        
+        DrawText("THE MODERN AI RACE", 36, 314, 6, palette::WithAlpha(palette::ArchiveText, finale));
+        DrawText("REDEFINED CIVILIZATION.", 36, 327, 6, palette::WithAlpha(palette::ArchiveText, finale));
+        DrawText("FOUNDERCORE // HISTORICAL_OS", 36, 340, 4,
                  palette::WithAlpha(palette::ArchiveMuted, finale));
     }
 
-    civ::drawEditorialFrame({"2026", "THE AI RACE BEGINS.", "WE LIVE INSIDE THE MAP.",
-                             "STRATEGIC CLARITY", "INSTITUTIONS / FLOWS / CONSEQUENCES",
-                             "LIVING HISTORICAL MACHINE", palette::ResearchBlue, 9, 4},
+    civ::drawEditorialFrame({"2026", "THE AI RACE MAP.", "HISTORY HAS STABILIZED.",
+                             "COMMAND_OS", "CIVILIZATION_LOCK",
+                             "LIVING_RECORDS_ACTIVE", palette::ResearchBlue, 9, 4},
                             story, sceneTime, alpha);
     timeline_.setAlpha(alpha);
     timeline_.draw(sceneTime);

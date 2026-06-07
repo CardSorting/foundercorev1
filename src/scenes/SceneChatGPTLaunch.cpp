@@ -60,53 +60,55 @@ void SceneChatGPTLaunch::update(float dt, float sceneTime, CameraRig& camera,
 void SceneChatGPTLaunch::draw(float sceneTime, float alpha, CameraRig& camera,
                               const StoryState& story) {
     civ::drawBackdrop(sceneTime, alpha, 5, palette::ArchiveText);
-    civ::drawSignalRain(18, layout::CENTER_Y + 8, 234, layout::CENTER_H - 16, 40,
-                        palette::ArchiveText, sceneTime, alpha * story.adoptionLevel);
-    civ::drawCenterReticle(sceneTime, palette::ArchiveText, alpha);
-    civ::drawImpactFlash(sceneTime, 3.5f, palette::ArchiveText, alpha);
+    
+    // Planetary Signal Rain - Civilizational Ignition
+    civ::drawSignalRain(12, layout::CENTER_TOP + 12, 246, layout::CENTER_H - 24, 60,
+                        palette::TerminalWhite, sceneTime, alpha * story.adoptionLevel);
+    
+    civ::drawCenterReticle(sceneTime, palette::TerminalWhite, alpha);
+    
+    // Impact Flash - The Ignition Moment
+    civ::drawImpactFlash(sceneTime, 3.8f, palette::TerminalWhite, alpha);
 
-    openAI_.setAlpha(alpha * motion::smoothstep(2.5f, 4.0f, sceneTime));
+    openAI_.setAlpha(alpha * motion::smoothstep(2.0f, 4.0f, sceneTime));
     openAI_.draw(sceneTime);
 
     const Rectangle chat = {34, 128, 202, 148};
-    const char* prompt = "Explain quantum computing";
+    const char* prompt = "SYSTEM_INIT: AGI_GOAL_SET";
     const int chars = beats_.passed("prompt_type", sceneTime)
-        ? static_cast<int>(motion::clamp01((sceneTime - 0.8f) / 1.5f) * 25) : 0;
-    icon::drawChatWindow(chat, prompt, chars, motion::pulse(sceneTime, 1.5f), alpha);
-    icon::drawTokenStream(chat, motion::smoothstep(2.6f, 4.3f, sceneTime),
-                          palette::TerminalWhite, sceneTime, alpha);
+        ? static_cast<int>(motion::clamp01((sceneTime - 0.8f) / 1.2f) * 25) : 0;
+    
+    icon::drawChatWindow(chat, prompt, chars, motion::pulse(sceneTime, 1.2f), alpha);
+    
+    // Adoption Shockwave - History Bending
+    icon::drawTokenStream(chat, motion::smoothstep(3.5f, 5.0f, sceneTime),
+                          palette::TerminalGreen, sceneTime, alpha);
 
     if (beats_.passed("shockwave", sceneTime)) {
-        const float shockT = motion::clamp01((sceneTime - 3.5f) / 2.0f);
-        icon::drawShockwave(camera.apply(layout::focal()), 15.0f + shockT * 100.0f,
-                            palette::ArchiveText, alpha * (1.0f - shockT * 0.6f) * story.adoptionLevel);
+        const float shockT = motion::clamp01((sceneTime - 3.8f) / 2.5f);
+        icon::drawShockwave(camera.apply(layout::focal()), 20.0f + shockT * 180.0f,
+                            palette::TerminalWhite, alpha * (1.0f - shockT) * story.adoptionLevel);
     }
 
     const float burstT = motion::easeOutBack(motion::clamp01((sceneTime - 3.0f) / 1.0f));
     for (const auto& b : bursts_) {
         Vector2 c = camera.apply({layout::CX, layout::FOCAL_Y});
-        Vector2 pos = {c.x + b.dir.x * 58.0f * burstT, c.y + b.dir.y * 86.0f * burstT};
+        Vector2 pos = {c.x + b.dir.x * 64.0f * burstT, c.y + b.dir.y * 92.0f * burstT};
         icon::drawDoctrineCard(pos, b.label, palette::InstOpenAI, alpha * burstT);
     }
 
     if (beats_.passed("user_rings", sceneTime)) {
         for (size_t i = 0; i < userDots_.size(); ++i) {
-            const float wave = motion::smoothstep(6.0f + i * 0.02f, 7.5f + i * 0.02f, sceneTime);
+            const float userA = motion::delayedLerp(0.0f, 1.0f, sceneTime, 6.5f + i * 0.01f, 0.5f);
             Vector2 p = userDots_[i];
-            p.y -= motion::clamp01((sceneTime - 6.0f) / 3.0f) * 28.0f;
-            icon::drawUserDot(camera.apply(p), palette::InstOpenAI, alpha * wave);
+            p.y -= motion::clamp01((sceneTime - 6.5f) / 4.0f) * 40.0f;
+            icon::drawUserDot(camera.apply(p), palette::TerminalWhite, alpha * userA);
         }
     }
 
-    civ::drawAdoptionCounter(50, 288, 170, story.adoptionLevel, palette::ArchiveText,
-                             sceneTime, alpha * motion::smoothstep(3.5f, 4.5f, sceneTime));
-    DrawText("ADOPTION SHOCK", layout::CX - 46, 300, 6,
-             palette::WithAlpha(palette::ArchiveText,
-                                alpha * motion::smoothstep(3.5f, 4.7f, sceneTime)));
-
-    civ::drawEditorialFrame({"2022", "CHATGPT GOES PUBLIC.", "THE PUBLIC FINALLY FELT IT.",
-                             "ADOPTION ENGINE", "PROMPT / RESPONSE / SHOCKWAVE",
-                             "MASS INTERFACE IGNITION", palette::TerminalWhite, 7, 5},
+    civ::drawEditorialFrame({"2022", "CHATGPT IGNITES.", "HISTORY BENDS HERE.",
+                             "MISSION_OS", "ADOPTION_SHOCKWAVE",
+                             "MASS_INTERFACE_ACTIVE", palette::TerminalWhite, 7, 5},
                             story, sceneTime, alpha);
     timeline_.setAlpha(alpha);
     timeline_.draw(sceneTime);
