@@ -4,7 +4,7 @@
 #include <cstdio>
 
 ResolutionManager::ResolutionManager() {
-    mode_ = PreviewMode::Arcade;
+    mode_ = PreviewMode::Compact;
 }
 
 void ResolutionManager::init(bool exportMode) {
@@ -17,10 +17,19 @@ void ResolutionManager::init(bool exportMode) {
 }
 
 void ResolutionManager::update() {
-    if (IsKeyPressed(KEY_F1)) setMode(PreviewMode::Compact);
-    if (IsKeyPressed(KEY_F2)) setMode(PreviewMode::Arcade);
-    if (IsKeyPressed(KEY_F3)) setMode(PreviewMode::Export);
-    if (IsKeyPressed(KEY_F4)) setMode(PreviewMode::Raw);
+    if (IsKeyPressed(KEY_F1)) setMode(PreviewMode::Tiny);
+    if (IsKeyPressed(KEY_F2)) setMode(PreviewMode::Compact);
+    if (IsKeyPressed(KEY_F3)) setMode(PreviewMode::Default);
+    if (IsKeyPressed(KEY_F4)) {
+        if (mode_ == PreviewMode::Export) {
+            if (exportLayout_ == ExportLayout::Horizontal) exportLayout_ = ExportLayout::Square;
+            else if (exportLayout_ == ExportLayout::Square) exportLayout_ = ExportLayout::Vertical;
+            else exportLayout_ = ExportLayout::Horizontal;
+        } else {
+            setMode(PreviewMode::Export);
+        }
+        applyResolution();
+    }
     
     if (IsKeyPressed(KEY_TAB)) toggleSafeZones();
     if (IsKeyPressed(KEY_F5)) {
@@ -36,42 +45,42 @@ void ResolutionManager::setMode(PreviewMode mode) {
     applyResolution();
 }
 
+void ResolutionManager::setExportLayout(ExportLayout layout) {
+    exportLayout_ = layout;
+    if (mode_ == PreviewMode::Export) applyResolution();
+}
+
 void ResolutionManager::applyResolution() {
     switch (mode_) {
+        case PreviewMode::Tiny:
+            px::VW = 240; px::VH = 135;
+            screenW_ = 480; screenH_ = 270;
+            renderScale_ = 2.0f;
+            break;
         case PreviewMode::Compact:
-            px::VW = 240;
-            px::VH = 180;
-            screenW_ = 480;
-            screenH_ = 360;
+            px::VW = 320; px::VH = 180;
+            screenW_ = 640; screenH_ = 360;
             renderScale_ = 2.0f;
             break;
-        case PreviewMode::Arcade:
-            px::VW = 320;
-            px::VH = 240;
-            screenW_ = 640;
-            screenH_ = 480;
+        case PreviewMode::Default:
+            px::VW = 480; px::VH = 270;
+            screenW_ = 960; screenH_ = 540;
             renderScale_ = 2.0f;
-            break;
-        case PreviewMode::Raw:
-            px::VW = 320;
-            px::VH = 240;
-            screenW_ = 320;
-            screenH_ = 240;
-            renderScale_ = 1.0f;
             break;
         case PreviewMode::Export:
-            px::VW = 320;
-            px::VH = 240;
-            screenW_ = 1440;
-            screenH_ = 1080;
-            renderScale_ = 4.5f;
-            break;
-        case PreviewMode::ExportHQ:
-            px::VW = 320;
-            px::VH = 240;
-            screenW_ = 1920;
-            screenH_ = 1440;
-            renderScale_ = 6.0f;
+            if (exportLayout_ == ExportLayout::Horizontal) {
+                px::VW = 480; px::VH = 270;
+                screenW_ = 1920; screenH_ = 1080;
+                renderScale_ = 4.0f;
+            } else if (exportLayout_ == ExportLayout::Square) {
+                px::VW = 270; px::VH = 270;
+                screenW_ = 1080; screenH_ = 1080;
+                renderScale_ = 4.0f;
+            } else {
+                px::VW = 270; px::VH = 480;
+                screenW_ = 1080; screenH_ = 1920;
+                renderScale_ = 4.0f;
+            }
             break;
     }
 
@@ -91,7 +100,7 @@ void ResolutionManager::drawOverlays(int activeBeat, int sceneIndex, float scene
 }
 
 void ResolutionManager::drawSafeZones() {
-    // 4:3 Arcade Bands
+    // Composition Bands
     // TOP BAND (0-15%)
     DrawRectangle(0, 0, screenW_, screenH_ * 0.15f, palette::WithAlpha(BLUE, 0.15f));
     DrawText("TOP BAND (HEADLINE)", 5, 5, 10, BLUE);
@@ -107,18 +116,17 @@ void ResolutionManager::drawSafeZones() {
 
 void ResolutionManager::drawGrid() {
     const Color gridColor = palette::WithAlpha(palette::ArchiveMuted, 0.2f);
-    // 10x10 grid is fine for 4:3 too
-    for (int i = 0; i <= 10; ++i) {
-        int x = (screenW_ * i) / 10;
+    for (int i = 0; i <= 12; ++i) {
+        int x = (screenW_ * i) / 12;
         DrawLine(x, 0, x, screenH_, gridColor);
-        int y = (screenH_ * i) / 10;
+        int y = (screenH_ * i) / 12;
         DrawLine(0, y, screenW_, y, gridColor);
     }
 }
 
 void ResolutionManager::drawDebugInfo(int activeBeat, int sceneIndex, float sceneTime, float fps) {
-    const int fontSize = (mode_ == PreviewMode::Compact) ? 10 : 20;
-    const int spacing = (mode_ == PreviewMode::Compact) ? 12 : 25;
+    const int fontSize = (mode_ == PreviewMode::Tiny) ? 10 : 20;
+    const int spacing = (mode_ == PreviewMode::Tiny) ? 12 : 25;
     const Color textColor = palette::AlertYellow;
     
     char buffer[256];
@@ -133,11 +141,14 @@ void ResolutionManager::drawDebugInfo(int activeBeat, int sceneIndex, float scen
 
     const char* modeStr = "UNKNOWN";
     switch (mode_) {
-        case PreviewMode::Compact: modeStr = "COMPACT (240x180 @ 2x)"; break;
-        case PreviewMode::Arcade: modeStr = "ARCADE (320x240 @ 2x)"; break;
-        case PreviewMode::Export: modeStr = "EXPORT (320x240 @ 4.5x)"; break;
-        case PreviewMode::ExportHQ: modeStr = "EXPORT HQ (320x240 @ 6x)"; break;
-        case PreviewMode::Raw: modeStr = "RAW (320x240 @ 1x)"; break;
+        case PreviewMode::Tiny: modeStr = "TINY (240x135 @ 2x)"; break;
+        case PreviewMode::Compact: modeStr = "COMPACT (320x180 @ 2x)"; break;
+        case PreviewMode::Default: modeStr = "DEFAULT (480x270 @ 2x)"; break;
+        case PreviewMode::Export:
+            if (exportLayout_ == ExportLayout::Horizontal) modeStr = "EXPORT HORIZ (1920x1080)";
+            else if (exportLayout_ == ExportLayout::Square) modeStr = "EXPORT SQUARE (1080x1080)";
+            else modeStr = "EXPORT VERT (1080x1920)";
+            break;
     }
     std::snprintf(buffer, sizeof(buffer), "MODE: %s", modeStr);
     DrawText(buffer, 10, 40 + spacing * 3, fontSize, textColor);

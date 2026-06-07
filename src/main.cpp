@@ -13,14 +13,17 @@ static AppConfig parseArgs(int argc, char* argv[]) {
         else if (std::strcmp(argv[i], "--tiktok") == 0) {
             config.exportMode = true;
             config.exportDir = "export/tiktok_frames";
+            config.initialExportLayout = ExportLayout::Vertical;
         }
         else if (std::strcmp(argv[i], "--youtube-shorts") == 0 || std::strcmp(argv[i], "--shorts") == 0) {
             config.exportMode = true;
             config.exportDir = "export/shorts_frames";
+            config.initialExportLayout = ExportLayout::Vertical;
         }
         else if (std::strcmp(argv[i], "--instagram-reels") == 0 || std::strcmp(argv[i], "--reels") == 0) {
             config.exportMode = true;
             config.exportDir = "export/reels_frames";
+            config.initialExportLayout = ExportLayout::Vertical;
         }
         else if (std::strcmp(argv[i], "--export-dir") == 0 && i + 1 < argc) config.exportDir = argv[++i];
         else if (std::strcmp(argv[i], "--export-fps") == 0 && i + 1 < argc) config.exportFps = std::stof(argv[++i]);
@@ -30,8 +33,9 @@ static AppConfig parseArgs(int argc, char* argv[]) {
         else if (std::strcmp(argv[i], "--no-loop") == 0) config.attractLoop = false;
         else if (std::strcmp(argv[i], "--help") == 0 || std::strcmp(argv[i], "-h") == 0) {
             std::printf(
-                "FOUNDERCORE OpenAI Pilot — 9:16 vertical (1080×1920)\n"
-                "Virtual canvas 270×480, ~84s runtime at 1.0x tempo\n\n"
+                "FOUNDERCORE OpenAI Pilot — 16:9 Horizontal (1920×1080)\n"
+                "Desktop-Safe Preview: F1 (480p) / F2 (720p) / F3 (1080p)\n"
+                "Also supports 1:1 Square and 9:16 Vertical exports.\n\n"
                 "  --export           PNG sequence export\n"
                 "  --tiktok           Export profile: TikTok 1080×1920\n"
                 "  --shorts           Export profile: YouTube Shorts 1080×1920\n"

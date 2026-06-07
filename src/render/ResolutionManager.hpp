@@ -5,11 +5,16 @@
 #include <string>
 
 enum class PreviewMode {
-    Compact,    // 480x360 (Internal 240x180, 2x)
-    Arcade,     // 640x480 (Internal 320x240, 2x)
-    Export,     // 1440x1080 (Internal 320x240, 4.5x)
-    ExportHQ,   // 1920x1440 (Internal 320x240, 6x)
-    Raw         // 320x240 (Internal 320x240, 1x)
+    Tiny,       // 480x270 (Internal 240x135, 2x)
+    Compact,    // 640x360 (Internal 320x180, 2x)
+    Default,    // 960x540 (Internal 480x270, 2x)
+    Export      // 1920x1080 (Horizontal), 1080x1080 (Square), 1080x1920 (Vertical)
+};
+
+enum class ExportLayout {
+    Horizontal,
+    Square,
+    Vertical
 };
 
 class ResolutionManager {
@@ -21,6 +26,7 @@ public:
     
     // Toggles
     void setMode(PreviewMode mode);
+    void setExportLayout(ExportLayout layout);
     void toggleSafeZones() { showSafeZones_ = !showSafeZones_; }
     void toggleDebugOverlays() { showDebug_ = !showDebug_; }
     void toggleFastIteration() { fastIteration_ = !fastIteration_; }
@@ -45,11 +51,12 @@ private:
     void drawGrid();
     void drawDebugInfo(int activeBeat, int sceneIndex, float sceneTime, float fps);
 
-    PreviewMode mode_ = PreviewMode::Arcade;
+    PreviewMode mode_ = PreviewMode::Compact;
+    ExportLayout exportLayout_ = ExportLayout::Horizontal;
     bool exportMode_ = false;
     
     int screenW_ = 640;
-    int screenH_ = 480;
+    int screenH_ = 360;
     float renderScale_ = 2.0f;
 
     bool showSafeZones_ = false;

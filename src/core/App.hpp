@@ -11,8 +11,8 @@
 #include <string>
 
 struct AppConfig {
-    int width = 640;   // Default to arcade preview
-    int height = 480;
+    int width = 960;   // Default to 16:9 preview
+    int height = 540;
     int targetFps = 60;
     bool exportMode = false;
     bool attractLoop = true;
@@ -20,6 +20,7 @@ struct AppConfig {
     float tempoSpeed = 1.0f;
     std::string exportDir = "export/frames";
     float exportFps = 30.0f;
+    ExportLayout initialExportLayout = ExportLayout::Horizontal;
 };
 
 class App {

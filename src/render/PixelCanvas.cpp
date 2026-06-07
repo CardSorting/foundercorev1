@@ -1,8 +1,8 @@
 #include "render/PixelCanvas.hpp"
 
 namespace px {
-    int VW = 320;
-    int VH = 240;
+    int VW = 480;
+    int VH = 270;
 }
 
 PixelCanvas::~PixelCanvas() { shutdown(); }

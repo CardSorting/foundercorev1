@@ -77,7 +77,7 @@ void App::drawHud() {
                         director_.sceneCount(), director_.tempo().speed()),
              12, 10, hudColor);
              
-    textRenderer_.drawStatus("[Space] export  [S] shot  [R] restart  [P] pause  [F1-F4] debug  +/- tempo",
+    textRenderer_.drawStatus("[Space] export  [S] shot  [R] restart  [P] pause  [F1-F3] view  [F4] export size",
              12, res_.screenHeight() - 24, palette::WithAlpha(palette::ArchiveMuted, 0.55f));
              
     if (exporter_.enabled()) {
@@ -108,9 +108,10 @@ void App::run() {
 
     // Initial window size
     InitWindow(config_.width, config_.height,
-               "FOUNDERCORE — Tech History Museum Terminal [4:3]");
+               "FOUNDERCORE — Tech History Museum Terminal [16:9]");
 
     res_.init(config_.exportMode);
+    res_.setExportLayout(config_.initialExportLayout);
     SetTargetFPS(config_.targetFps);
 
     canvas_.init(res_.screenWidth(), res_.screenHeight());
