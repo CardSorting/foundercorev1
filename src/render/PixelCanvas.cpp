@@ -1,11 +1,18 @@
 #include "render/PixelCanvas.hpp"
 
+namespace px {
+    int VW = 270;
+    int VH = 480;
+}
+
 PixelCanvas::~PixelCanvas() { shutdown(); }
 
 void PixelCanvas::init(int screenW, int screenH) {
     if (ready_) shutdown();
     screenW_ = screenW;
     screenH_ = screenH;
+    
+    // Virtual resolution is now set before init via px::VW/VH
     scale_ = static_cast<float>(screenW_) / static_cast<float>(px::VW);
 
     target_ = LoadRenderTexture(px::VW, px::VH);

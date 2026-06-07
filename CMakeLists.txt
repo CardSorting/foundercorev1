@@ -19,6 +19,9 @@ set(SOURCES
     src/render/PixelCanvas.cpp
     src/render/CameraRig.cpp
     src/render/CRTOverlay.cpp
+    src/render/ResolutionManager.cpp
+    src/render/TextOverlayRenderer.cpp
+    src/render/SpriteMuseum.cpp
     src/systems/FrameExporter.cpp
     src/systems/PrimitiveIcon.cpp
     src/systems/AnimatedNode.cpp

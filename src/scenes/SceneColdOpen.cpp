@@ -35,7 +35,7 @@ void SceneColdOpen::onEnter(StoryState& story, CompositionGuard& guard) {
     for (int i = 0; i < 16; ++i) {
         const float col = static_cast<float>((i % 4) - 1.5f);
         const float row = static_cast<float>(i / 4);
-        startups_.push_back({layout::CX + col * 22.0f, 322.0f - row * 18.0f});
+        startups_.push_back({layout::CX() + col * 22.0f, 322.0f - row * 18.0f});
     }
 
     timeline_.setActiveYear(2022);
@@ -66,7 +66,7 @@ void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
         }
     }
 
-    civ::drawSignalRain(18, layout::CENTER_Y + 6, 234, layout::CENTER_H - 18, 28,
+    civ::drawSignalRain(18, layout::CENTER_Y() + 6, 234, layout::CENTER_H() - 18, 28,
                         palette::AlertRed, sceneTime, alpha);
     civ::drawCenterReticle(sceneTime, palette::AlertRed, alpha);
 
@@ -90,10 +90,11 @@ void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
 
     const Rectangle terminal = {24, 98, 222, 118};
     icon::drawChatWindow(terminal, "What changed tech?", 18,
-                         motion::pulse(sceneTime, 1.5f), alpha);
+                         motion::pulse(sceneTime, 1.5f), sceneTime, alpha * 0.45f);
+
     icon::drawTokenStream(terminal, motion::smoothstep(0.5f, 2.2f, sceneTime),
                           palette::TerminalWhite, sceneTime, alpha * 0.82f);
-    DrawText("PUBLIC AI", layout::CX - 22, 228, 6,
+    DrawText("PUBLIC AI", layout::CX() - 22, 228, 6,
              palette::WithAlpha(palette::TerminalWhite, alpha * motion::smoothstep(0.6f, 1.1f, sceneTime)));
     icon::drawMachineLabel(38, 222, "INTERFACE BREACH", palette::AlertRed,
                            alpha * motion::smoothstep(0.8f, 1.5f, sceneTime));
@@ -113,7 +114,7 @@ void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
     if (beats_.passed("capital_flood", sceneTime)) {
         for (int i = 0; i < 8; ++i) {
             Vector2 from = {28.0f + i * 22.0f, 96.0f};
-            Vector2 to = {layout::CX + (i - 3.5f) * 15.0f, 336.0f};
+            Vector2 to = {layout::CX() + (i - 3.5f) * 15.0f, 336.0f};
             AnimatedEdge e(from, to, palette::CapitalGold, EdgeKind::Capital);
             e.setAlpha(alpha * story.capitalIntensity);
             e.update(0.016f, sceneTime);
@@ -124,7 +125,7 @@ void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
     if (beats_.passed("chat_multiply", sceneTime)) {
         for (int i = 0; i < 5; ++i) {
             const float y = 120.0f + i * 34.0f - motion::loop(sceneTime + i * 0.1f, 1.0f) * 22.0f;
-            icon::drawDoctrineCard({layout::CX + ((i % 2) ? 74.0f : -74.0f), y},
+            icon::drawDoctrineCard({layout::CX() + ((i % 2) ? 74.0f : -74.0f), y},
                                    "...", palette::InstOpenAI, alpha * 0.55f);
         }
     }

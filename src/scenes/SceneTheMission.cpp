@@ -8,7 +8,7 @@
 #include <cmath>
 
 SceneTheMission::SceneTheMission()
-    : openAI_({layout::CX, layout::FOCAL_Y}, 11, palette::InstOpenAI, "OPENAI", NodeImportance::Major)
+    : openAI_({layout::CX(), layout::FOCAL_Y()}, 11, palette::InstOpenAI, "OPENAI", NodeImportance::Major)
     , timeline_(layout::makeTimeline()) {
     openAI_.setEvolution(icon::OpenAIEvolution::Research);
 }
@@ -26,7 +26,7 @@ void SceneTheMission::onEnter(StoryState& story, CompositionGuard& guard) {
         {"ALIGN", 2.094f, palette::ComputeGreen},
         {"HUMAN", 4.189f, palette::NeutralPaperBar},
     };
-    paperPositions_ = {{104, 132}, {166, 152}, {94, 286}, {176, 308}, {layout::CX, 340}};
+    paperPositions_ = {{104, 132}, {166, 152}, {94, 286}, {176, 308}, {layout::CX(), 340}};
 
     edges_.clear();
     for (const auto& p : paperPositions_) {
@@ -62,13 +62,13 @@ void SceneTheMission::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
     }
 
     const float orbitSpeed = beats_.passed("orbit_slow", sceneTime) ? 0.12f : 0.25f;
-    DrawLine(layout::CX, layout::CENTER_TOP, layout::CX, layout::CENTER_BOTTOM - 12,
+    DrawLine(layout::CX(), layout::CENTER_TOP(), layout::CX(), layout::CENTER_BOTTOM() - 12,
              palette::WithAlpha(palette::ResearchBlueDim, 0.22f * alpha));
     for (const auto& card : cards_) {
         if (!beats_.passed("mission_cards", sceneTime)) continue;
         const float angle = sceneTime * orbitSpeed + card.phase;
-        Vector2 pos = {layout::CX + std::cos(angle) * 30.0f,
-                       layout::FOCAL_Y + std::sin(angle) * 74.0f};
+        Vector2 pos = {layout::CX() + std::cos(angle) * 30.0f,
+                       layout::FOCAL_Y() + std::sin(angle) * 74.0f};
         icon::drawDoctrineCard(pos, card.label, card.accent, alpha);
     }
 
@@ -78,7 +78,7 @@ void SceneTheMission::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
              palette::WithAlpha(palette::ArchiveMuted, alpha * motion::smoothstep(0.5f, 1.3f, sceneTime)));
     DrawText("CONTROL", 206, 116, 5,
              palette::WithAlpha(palette::ArchiveMuted, alpha * motion::smoothstep(1.1f, 2.0f, sceneTime)));
-    DrawText("BENEFIT", layout::CX - 15, 322, 5,
+    DrawText("BENEFIT", layout::CX() - 15, 322, 5,
              palette::WithAlpha(palette::ArchiveMuted, alpha * motion::smoothstep(1.7f, 2.6f, sceneTime)));
 
     civ::drawEditorialFrame({"2016", "THE MISSION", "BUILD AGI SAFELY.",

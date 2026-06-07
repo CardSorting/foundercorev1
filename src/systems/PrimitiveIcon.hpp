@@ -34,7 +34,7 @@ void drawGpuBlock(Vector2 pos, int w, int h, Color color, float time, float heat
 void drawCloudNode(Vector2 pos, int size, Color color, float time, float alpha = 1.0f);
 
 void drawChatWindow(Rectangle bounds, const char* prompt, int charsVisible,
-                    float cursorBlink, float alpha = 1.0f);
+                    float cursorBlink, float time, float alpha = 1.0f);
 
 void drawTokenStream(Rectangle bounds, float activation, Color accent,
                      float time, float alpha = 1.0f);

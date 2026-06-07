@@ -42,6 +42,8 @@ App::~App() {
 }
 
 void App::handleInput() {
+    res_.update();
+    
     if (IsKeyPressed(KEY_SPACE)) exporter_.setEnabled(!exporter_.enabled());
     if (IsKeyPressed(KEY_S)) {
         exporter_.ensureDir();
@@ -68,15 +70,22 @@ void App::handleInput() {
 
 void App::drawHud() {
     if (config_.exportMode) return;
-    DrawText(TextFormat("Scene %d/%d  |  %.1fx", director_.currentIndex() + 1,
+    
+    // Use high-res text for HUD
+    const Color hudColor = palette::WithAlpha(palette::ArchiveMuted, 0.75f);
+    textRenderer_.drawStatus(TextFormat("Scene %d/%d  |  %.1fx", director_.currentIndex() + 1,
                         director_.sceneCount(), director_.tempo().speed()),
-             12, 10, 12, palette::WithAlpha(palette::ArchiveMuted, 0.75f));
-    DrawText("[Space] export  [S] shot  [R] restart  [P] pause  [0-9] jump  +/- tempo",
-             12, config_.height - 24, 10, palette::WithAlpha(palette::ArchiveMuted, 0.55f));
+             12, 10, hudColor);
+             
+    textRenderer_.drawStatus("[Space] export  [S] shot  [R] restart  [P] pause  [F1-F4] debug  +/- tempo",
+             12, res_.screenHeight() - 24, palette::WithAlpha(palette::ArchiveMuted, 0.55f));
+             
     if (exporter_.enabled()) {
-        DrawText(TextFormat("EXPORT %d", exporter_.frameIndex()),
-                 config_.width - 100, 10, 12, palette::AlertYellow);
+        textRenderer_.drawStatus(TextFormat("EXPORT %d", exporter_.frameIndex()),
+                 res_.screenWidth() - 100, 10, palette::AlertYellow);
     }
+
+    res_.drawOverlays(director_.currentIndex(), director_.currentIndex(), director_.sceneTime(), GetFPS());
 }
 
 void App::drawSubtitles() {
@@ -91,50 +100,54 @@ void App::drawSubtitles() {
     }
     if (!cue) return;
 
-    constexpr int boxX = 18;
-    constexpr int boxY = 382;
-    constexpr int boxW = 234;
-    constexpr int fontSize = 5;
-    DrawRectangle(boxX, boxY, boxW, 24, palette::WithAlpha(palette::ArchiveGraphite, 0.84f));
-    DrawRectangleLines(boxX, boxY, boxW, 24, palette::WithAlpha(palette::ArchiveMuted, 0.45f));
-
-    const int len = static_cast<int>(std::strlen(cue));
-    if (len <= 42) {
-        const int tw = MeasureText(cue, fontSize);
-        DrawText(cue, boxX + (boxW - tw) / 2, boxY + 9, fontSize,
-                 palette::WithAlpha(palette::ArchiveText, 0.95f));
-        return;
-    }
-
-    int split = std::min(len, 40);
-    while (split > 18 && cue[split] != ' ') --split;
-    if (split <= 18) split = std::min(len, 40);
-
-    char line1[64] = {};
-    char line2[96] = {};
-    std::snprintf(line1, sizeof(line1), "%.*s", split, cue);
-    std::snprintf(line2, sizeof(line2), "%s", cue + split + (cue[split] == ' ' ? 1 : 0));
-    DrawText(line1, boxX + 8, boxY + 5, fontSize, palette::WithAlpha(palette::ArchiveText, 0.95f));
-    DrawText(line2, boxX + 8, boxY + 14, fontSize, palette::WithAlpha(palette::ArchiveText, 0.95f));
+    textRenderer_.drawSubtitle(cue, res_.screenWidth(), res_.screenHeight());
 }
 
 void App::run() {
     SetConfigFlags(FLAG_VSYNC_HINT);
+
+    // Initial window size
     InitWindow(config_.width, config_.height,
                "FOUNDERCORE — Tech History Museum Terminal [9:16]");
+
+    res_.init(config_.exportMode);
     SetTargetFPS(config_.targetFps);
 
-    canvas_.init(config_.width, config_.height);
+    canvas_.init(res_.screenWidth(), res_.screenHeight());
     director_.start();
     if (config_.exportMode) exporter_.setEnabled(true);
 
     while (!WindowShouldClose()) {
-        const float dt = GetFrameTime();
+        // Deterministic timestep for export, real-time for preview
+        float dt = GetFrameTime();
+        if (exporter_.enabled()) {
+            dt = 1.0f / config_.exportFps;
+        }
+
         runTime_ += dt;
         life::tick(dt);
         life::setMicroDetailActive(director_.isPaused());
 
         handleInput();
+        
+        // Re-init canvas if screen resolution changed in ResManager
+        if (canvas_.screenWidth() != res_.screenWidth() || canvas_.screenHeight() != res_.screenHeight()) {
+            canvas_.init(res_.screenWidth(), res_.screenHeight());
+        }
+
+        if (res_.isSpriteMuseumActive()) {
+            museum_.update();
+            BeginDrawing();
+            ClearBackground(BLACK);
+            canvas_.beginDraw();
+            museum_.draw(runTime_);
+            canvas_.endDraw();
+            
+            drawHud();
+            EndDrawing();
+            continue;
+        }
+
         director_.update(dt);
 
         BeginDrawing();
@@ -143,10 +156,16 @@ void App::run() {
         canvas_.beginDraw();
         ClearBackground(palette::ArchiveDark);
         director_.draw();
-        drawSubtitles();
+        // Subtitles used to be in pixel canvas, but user wants high-res text overlay layer.
+        // If we want high-res, they should be drawn OUTSIDE beginDraw/endDraw.
         canvas_.endDraw();
 
-        crt_.draw(config_.width, config_.height, runTime_);
+        // 540x960 text overlay layer
+        if (!res_.isFastIteration()) {
+            crt_.draw(res_.screenWidth(), res_.screenHeight(), runTime_);
+        }
+        
+        drawSubtitles();
         drawHud();
         EndDrawing();
 

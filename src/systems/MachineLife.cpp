@@ -30,8 +30,8 @@ void setMicroDetailActive(bool active) { gMicroDetail = active; }
 bool microDetailActive() { return gMicroDetail; }
 
 void drawScanlineDrift(float time, float alpha) {
-    const int drift = px::snap(motion::loop(time * 0.08f, 1.0f) * layout::CENTER_H);
-    for (int y = layout::CENTER_Y; y < layout::SAFE_Y; y += 2) {
+    const int drift = px::snap(motion::loop(time * 0.08f, 1.0f) * layout::CENTER_H());
+    for (int y = layout::CENTER_Y(); y < layout::SAFE_Y(); y += 2) {
         const int mod = (y + drift) % 12;
         if (mod == 0) {
             DrawLine(24, y, px::VW - 24, y,
@@ -39,7 +39,7 @@ void drawScanlineDrift(float time, float alpha) {
         }
     }
     // Institutional Scanning beam
-    const int beam = layout::CENTER_Y + px::snap(motion::loop(time * 0.05f, 1.0f) * layout::CENTER_H);
+    const int beam = layout::CENTER_Y() + px::snap(motion::loop(time * 0.05f, 1.0f) * layout::CENTER_H());
     DrawRectangle(0, beam, px::VW, 2, palette::WithAlpha(palette::ArchiveText, 0.06f * alpha));
 }
 
@@ -48,7 +48,7 @@ void drawMarginPackets(float time, float alpha) {
         const int baseX = side ? px::VW - 16 : 8;
         for (int i = 0; i < 8; ++i) {
             const float t = motion::loop(time * (0.2f + i * 0.04f) + i * 0.18f, 1.0f);
-            const int y = layout::CENTER_TOP + 12 + px::snap(t * (layout::CENTER_H - 32));
+            const int y = layout::CENTER_TOP() + 12 + px::snap(t * (layout::CENTER_H() - 32));
             const int len = 3 + (i % 4);
             DrawRectangle(baseX, y, 1, len,
                           palette::WithAlpha(side ? palette::InfrastructureGreen : palette::ResearchBlue,
@@ -66,19 +66,19 @@ void drawInfrastructureBreath(float time, float alpha) {
     const float breath = motion::breathe(time, 0.3f);
     
     // Central machine core breathing
-    DrawRectangle(layout::CX - 60, layout::CENTER_BOTTOM - 4, 120, 2,
+    DrawRectangle(layout::CX() - 60, layout::CENTER_BOTTOM() - 4, 120, 2,
                   palette::WithAlpha(palette::ArchiveGrid, 0.2f * breath * alpha));
     
     for (int i = 0; i < 6; ++i) {
         const float led = motion::pulse(time + i * 0.7f, 0.6f);
-        DrawRectangle(12 + i * 45, layout::CENTER_TOP + 6, 4, 4,
+        DrawRectangle(12 + i * 45, layout::CENTER_TOP() + 6, 4, 4,
                       palette::WithAlpha(palette::TerminalGreen, led * 0.25f * alpha));
     }
 }
 
 void drawContextDiagnostics(float time, bool paused, Color accent, float alpha) {
     const float detail = paused ? 1.0f : 0.35f;
-    const int y0 = layout::CONTEXT_Y + 8;
+    const int y0 = layout::CONTEXT_Y() + 8;
 
     for (int i = 0; i < (paused ? 12 : 4); ++i) {
         const float blink = motion::pulse(time + i * 0.47f, 1.6f);
@@ -98,9 +98,9 @@ void drawContextDiagnostics(float time, bool paused, Color accent, float alpha) 
             const int gx = 12 + i * 42;
             const float graphPulse = motion::pulse(time + i * 0.2f, 1.0f);
             const int gh = 3 + px::snap(graphPulse * 8.0f);
-            DrawRectangle(gx, layout::CONTEXT_Y + 64 - gh, 32, gh,
+            DrawRectangle(gx, layout::CONTEXT_Y() + 64 - gh, 32, gh,
                           palette::WithAlpha(accent, 0.15f * alpha));
-            DrawRectangleLines(gx, layout::CONTEXT_Y + 56, 32, 10,
+            DrawRectangleLines(gx, layout::CONTEXT_Y() + 56, 32, 10,
                                palette::WithAlpha(palette::ArchiveMuted, 0.25f * alpha));
         }
     }
@@ -131,7 +131,7 @@ void drawAmbient(float time, float alpha, int density) {
     const int ledRows = 5 + density * 2;
     for (int i = 0; i < ledRows; ++i) {
         const int x = 12 + (i * 41) % (px::VW - 24);
-        const int y = layout::CENTER_Y + 8 + (i * 31) % (layout::CENTER_H - 16);
+        const int y = layout::CENTER_Y() + 8 + (i * 31) % (layout::CENTER_H() - 16);
         const float blink = motion::pulse(time + i * 0.45f, 2.0f);
         
         // Metadata cycling
@@ -146,8 +146,8 @@ void drawAmbient(float time, float alpha, int density) {
     // Packet flicker in central band
     for (int i = 0; i < 4; i++) {
         const float packetT = motion::loop(time * 0.8f + i * 0.25f, 1.0f);
-        const int py = layout::CENTER_Y + px::snap(packetT * layout::CENTER_H);
-        rect(layout::CX - 20, py, 40, 1, palette::WithAlpha(palette::ArchiveGrid, 0.15f * alpha));
+        const int py = layout::CENTER_Y() + px::snap(packetT * layout::CENTER_H());
+        rect(layout::CX() - 20, py, 40, 1, palette::WithAlpha(palette::ArchiveGrid, 0.15f * alpha));
     }
 }
 

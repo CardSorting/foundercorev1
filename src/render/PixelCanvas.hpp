@@ -5,8 +5,8 @@
 #include <cmath>
 
 namespace px {
-    constexpr int VW = 270;
-    constexpr int VH = 480;
+    extern int VW;
+    extern int VH;
 
     inline int snap(float v) { return static_cast<int>(std::lround(v)); }
     inline Vector2 v(float x, float y) { return {static_cast<float>(snap(x)), static_cast<float>(snap(y))}; }

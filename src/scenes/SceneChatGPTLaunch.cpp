@@ -9,7 +9,7 @@
 #include <cstdlib>
 
 SceneChatGPTLaunch::SceneChatGPTLaunch()
-    : openAI_({layout::CX, layout::FOCAL_Y - 40}, 14, palette::InstOpenAI, "OPENAI", NodeImportance::Major)
+    : openAI_({layout::CX(), layout::FOCAL_Y() - 40}, 14, palette::InstOpenAI, "OPENAI", NodeImportance::Major)
     , timeline_(layout::makeTimeline()) {
     openAI_.setEvolution(icon::OpenAIEvolution::ChatGPT);
 }
@@ -38,7 +38,7 @@ void SceneChatGPTLaunch::onEnter(StoryState& story, CompositionGuard& guard) {
     for (int i = 0; i < 170; ++i) {
         const float col = static_cast<float>((i * 37) % 146) - 73.0f;
         const float row = static_cast<float>(i / 14) * 9.0f;
-        userDots_.push_back({layout::CX + col, 344.0f - row});
+        userDots_.push_back({layout::CX() + col, 344.0f - row});
     }
     timeline_.addEvent(2022, "CHATGPT", palette::InstOpenAI);
     timeline_.setActiveYear(2022);
@@ -62,7 +62,7 @@ void SceneChatGPTLaunch::draw(float sceneTime, float alpha, CameraRig& camera,
     civ::drawBackdrop(sceneTime, alpha, 5, palette::ArchiveText);
     
     // Planetary Signal Rain - Civilizational Ignition
-    civ::drawSignalRain(12, layout::CENTER_TOP + 12, 246, layout::CENTER_H - 24, 60,
+    civ::drawSignalRain(12, layout::CENTER_TOP() + 12, 246, layout::CENTER_H() - 24, 60,
                         palette::TerminalWhite, sceneTime, alpha * story.adoptionLevel);
     
     civ::drawCenterReticle(sceneTime, palette::TerminalWhite, alpha);
@@ -78,7 +78,7 @@ void SceneChatGPTLaunch::draw(float sceneTime, float alpha, CameraRig& camera,
     const int chars = beats_.passed("prompt_type", sceneTime)
         ? static_cast<int>(motion::clamp01((sceneTime - 0.8f) / 1.2f) * 25) : 0;
     
-    icon::drawChatWindow(chat, prompt, chars, motion::pulse(sceneTime, 1.2f), alpha);
+    icon::drawChatWindow(chat, prompt, chars, motion::pulse(sceneTime, 1.2f), sceneTime, alpha);
     
     // Adoption Shockwave - History Bending
     icon::drawTokenStream(chat, motion::smoothstep(3.5f, 5.0f, sceneTime),
@@ -92,7 +92,7 @@ void SceneChatGPTLaunch::draw(float sceneTime, float alpha, CameraRig& camera,
 
     const float burstT = motion::easeOutBack(motion::clamp01((sceneTime - 3.0f) / 1.0f));
     for (const auto& b : bursts_) {
-        Vector2 c = camera.apply({layout::CX, layout::FOCAL_Y});
+        Vector2 c = camera.apply({layout::CX(), layout::FOCAL_Y()});
         Vector2 pos = {c.x + b.dir.x * 64.0f * burstT, c.y + b.dir.y * 92.0f * burstT};
         icon::drawDoctrineCard(pos, b.label, palette::InstOpenAI, alpha * burstT);
     }

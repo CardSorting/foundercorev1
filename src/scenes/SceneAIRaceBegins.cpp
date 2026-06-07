@@ -21,12 +21,12 @@ void SceneAIRaceBegins::onEnter(StoryState& story, CompositionGuard& guard) {
     beats_.reset();
 
     institutions_ = {
-        {{layout::CX, 140}, 12, palette::InstOpenAI, "OPENAI", NodeImportance::Major},
-        {{layout::CX - 46.0f, 204}, 9, palette::InstDeepMind, "DEEPMIND", NodeImportance::Standard},
-        {{layout::CX + 46.0f, 204}, 9, palette::InstAnthropic, "ANTHROPIC", NodeImportance::Standard},
-        {{layout::CX - 58.0f, 276}, 9, palette::InstMeta, "META", NodeImportance::Standard},
-        {{layout::CX, 300}, 9, palette::InstMicrosoft, "MSFT", NodeImportance::Standard},
-        {{layout::CX + 58.0f, 276}, 9, palette::InstNvidia, "NVIDIA", NodeImportance::Standard},
+        {{layout::CX(), 140}, 12, palette::InstOpenAI, "OPENAI", NodeImportance::Major},
+        {{layout::CX() - 46.0f, 204}, 9, palette::InstDeepMind, "DEEPMIND", NodeImportance::Standard},
+        {{layout::CX() + 46.0f, 204}, 9, palette::InstAnthropic, "ANTHROPIC", NodeImportance::Standard},
+        {{layout::CX() - 58.0f, 276}, 9, palette::InstMeta, "META", NodeImportance::Standard},
+        {{layout::CX(), 300}, 9, palette::InstMicrosoft, "MSFT", NodeImportance::Standard},
+        {{layout::CX() + 58.0f, 276}, 9, palette::InstNvidia, "NVIDIA", NodeImportance::Standard},
     };
     institutions_[0].setEvolution(icon::OpenAIEvolution::Nexus);
 
@@ -86,7 +86,7 @@ void SceneAIRaceBegins::draw(float sceneTime, float alpha, CameraRig& /*camera*/
     civ::drawCenterReticle(sceneTime, palette::ResearchBlue, alpha);
     
     // Global Nervous System - Infrastructure Flow
-    civ::drawSignalRain(16, layout::CENTER_TOP + 16, 238, layout::CENTER_H - 32, 32,
+    civ::drawSignalRain(16, layout::CENTER_TOP() + 16, 238, layout::CENTER_H() - 32, 32,
                         palette::ResearchBlue, sceneTime, alpha * 0.4f);
 
     const float networkT = motion::smoothstep(0.5f, 3.5f, sceneTime);

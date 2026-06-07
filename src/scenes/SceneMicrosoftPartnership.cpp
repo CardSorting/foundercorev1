@@ -7,9 +7,9 @@
 #include "core/Motion.hpp"
 
 SceneMicrosoftPartnership::SceneMicrosoftPartnership()
-    : microsoft_({layout::CX, 132}, 15, palette::InstMicrosoft, "MSFT", NodeImportance::Institution)
-    , openAI_({layout::CX, 304}, 13, palette::InstOpenAI, "OPENAI", NodeImportance::Major)
-    , pipeline_({layout::CX, 150}, {layout::CX, 286}, palette::CloudViolet, EdgeKind::Partnership)
+    : microsoft_({layout::CX(), 132}, 15, palette::InstMicrosoft, "MSFT", NodeImportance::Institution)
+    , openAI_({layout::CX(), 304}, 13, palette::InstOpenAI, "OPENAI", NodeImportance::Major)
+    , pipeline_({layout::CX(), 150}, {layout::CX(), 286}, palette::CloudViolet, EdgeKind::Partnership)
     , timeline_(layout::makeTimeline()) {
     openAI_.setEvolution(icon::OpenAIEvolution::Compute);
 }
@@ -48,11 +48,11 @@ void SceneMicrosoftPartnership::draw(float sceneTime, float alpha, CameraRig& /*
     civ::drawImpactFlash(sceneTime, 1.5f, palette::CloudViolet, alpha);
 
     if (beats_.passed("cloud_enter", sceneTime)) {
-        icon::drawCloudNode({layout::CX - 34.0f, 104}, 22, palette::CloudViolet, sceneTime, alpha * 0.7f);
-        icon::drawCloudNode({layout::CX + 34.0f, 100}, 24, palette::CloudViolet, sceneTime, alpha * 0.7f);
+        icon::drawCloudNode({layout::CX() - 34.0f, 104}, 22, palette::CloudViolet, sceneTime, alpha * 0.7f);
+        icon::drawCloudNode({layout::CX() + 34.0f, 100}, 24, palette::CloudViolet, sceneTime, alpha * 0.7f);
         for (int i = 0; i < 5; ++i) {
             const float y = 164.0f + i * 24.0f + motion::pulse(sceneTime + i, 1.0f) * 4.0f;
-            DrawRectangle(layout::CX - 4, px::snap(y), 8, 12,
+            DrawRectangle(layout::CX() - 4, px::snap(y), 8, 12,
                           palette::WithAlpha(palette::CloudViolet, alpha * 0.28f));
         }
     }
@@ -63,12 +63,12 @@ void SceneMicrosoftPartnership::draw(float sceneTime, float alpha, CameraRig& /*
     openAI_.setAlpha(alpha);
     microsoft_.draw(sceneTime);
     openAI_.draw(sceneTime);
-    DrawText("AZURE SCALE", layout::CX - 34, 216, 6,
+    DrawText("AZURE SCALE", layout::CX() - 34, 216, 6,
              palette::WithAlpha(palette::ArchiveText,
                                 alpha * motion::smoothstep(1.5f, 2.6f, sceneTime)));
-    icon::drawMachineLabel(layout::CX - 66, 238, "CLOUD DESCENT", palette::CloudViolet,
+    icon::drawMachineLabel(layout::CX() - 66, 238, "CLOUD DESCENT", palette::CloudViolet,
                            alpha * motion::smoothstep(0.8f, 1.7f, sceneTime));
-    icon::drawMachineLabel(layout::CX + 20, 238, "CAPACITY ROUTE", palette::CloudViolet,
+    icon::drawMachineLabel(layout::CX() + 20, 238, "CAPACITY ROUTE", palette::CloudViolet,
                            alpha * motion::smoothstep(1.8f, 2.8f, sceneTime));
     civ::drawAdoptionCounter(76, 252, 118, story.computeIntensity, palette::CloudViolet,
                              sceneTime, alpha * motion::smoothstep(2.0f, 3.4f, sceneTime));

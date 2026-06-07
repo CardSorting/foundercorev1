@@ -37,7 +37,6 @@ void SceneRewind::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                        const StoryState& story) {
     civ::drawBackdrop(sceneTime, alpha, 1, palette::CapitalGold);
     civ::drawEditorialFrame({"2022-2015", "REWIND", "THE PRESENT HAS A PAST.",
-...
                              "TIMELINE ENGINE", "SCRUB BACKWARD", "DENSITY COLLAPSE",
                              palette::CapitalGold, 1, 1},
                             story, sceneTime, alpha);
@@ -55,7 +54,7 @@ void SceneRewind::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
 
     const Rectangle ghost = {48, 112, 174, 66};
     icon::drawChatWindow(ghost, "What changed tech?", 18,
-                         motion::pulse(sceneTime, 1.5f),
+                         motion::pulse(sceneTime, 1.5f), sceneTime,
                          alpha * (1.0f - scrub) * 0.46f);
     
     // REVERSE PACKET ROUTING (Diverging from center)
@@ -63,26 +62,26 @@ void SceneRewind::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
         const float t = motion::loop(-sceneTime * 1.5f + i * 0.08f, 1.0f);
         const float ang = i * 0.523f;
         const float r = t * 120.0f;
-        DrawRectangle(layout::CX + static_cast<int>(std::cos(ang) * r), 
-                      layout::FOCAL_Y + static_cast<int>(std::sin(ang) * r), 
+        DrawRectangle(layout::CX() + static_cast<int>(std::cos(ang) * r), 
+                      layout::FOCAL_Y() + static_cast<int>(std::sin(ang) * r), 
                       2, 2, palette::WithAlpha(palette::AlertRed, alpha * (1.0f - scrub) * (1.0f - t)));
     }
 
     if (beats_.passed("history_lock", sceneTime)) {
         const float lock = motion::smoothstep(2.2f, 3.0f, sceneTime);
-        DrawRectangle(layout::CX - 46, layout::FOCAL_Y + 82, 92, 18,
+        DrawRectangle(layout::CX() - 46, layout::FOCAL_Y() + 82, 92, 18,
                       palette::WithAlpha(palette::ArchiveGraphite, 0.9f * alpha * lock));
-        DrawRectangleLines(layout::CX - 46, layout::FOCAL_Y + 82, 92, 18,
+        DrawRectangleLines(layout::CX() - 46, layout::FOCAL_Y() + 82, 92, 18,
                            palette::WithAlpha(palette::InstOpenAI, alpha * lock));
-        DrawText("2015 LOCKED", layout::CX - 34, layout::FOCAL_Y + 88, 6,
+        DrawText("2015 LOCKED", layout::CX() - 34, layout::FOCAL_Y() + 88, 6,
                  palette::WithAlpha(palette::ArchiveText, alpha * lock));
     }
 
     if (beats_.passed("silence_frame", sceneTime)) {
         const float quiet = motion::smoothstep(3.1f, 3.55f, sceneTime);
-        DrawRectangle(0, layout::CENTER_Y, px::VW, layout::CENTER_H,
+        DrawRectangle(0, layout::CENTER_Y(), px::VW, layout::CENTER_H(),
                       palette::WithAlpha(BLACK, 0.28f * quiet * alpha));
-        DrawText("BEFORE THE RACE", layout::CX - 44, layout::FOCAL_Y - 4, 7,
+        DrawText("BEFORE THE RACE", layout::CX() - 44, layout::FOCAL_Y() - 4, 7,
                  palette::WithAlpha(palette::ArchiveText, quiet * alpha));
     }
 

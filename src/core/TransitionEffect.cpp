@@ -29,7 +29,7 @@ void transition::drawOverlay(TransitionKind kind, float t, float alpha) {
         case TransitionKind::RewindSmash: {
             // Timeline violently scrubs 2022 → 2015
             const float scrub = motion::easeInOutCubic(t);
-            const int barY = layout::TIMELINE_Y;
+            const int barY = layout::TIMELINE_Y();
             DrawText("2022", W - 40, barY - 20, 6, palette::WithAlpha(palette::AlertRed, alpha));
             const int cx = static_cast<int>(motion::lerp(W - 30.0f, 30.0f, scrub));
             DrawRectangle(cx - 2, barY - 14, 4, 28, palette::WithAlpha(palette::CapitalGold, alpha));
@@ -40,7 +40,7 @@ void transition::drawOverlay(TransitionKind kind, float t, float alpha) {
         case TransitionKind::TimelineWhip: {
             const float whip = motion::easeOutCubic(t);
             const int offset = static_cast<int>(whip * W);
-            DrawRectangle(0, layout::TIMELINE_Y - 2, W, 4,
+            DrawRectangle(0, layout::TIMELINE_Y() - 2, W, 4,
                           palette::WithAlpha(palette::CapitalGold, alpha * 0.8f));
             DrawLine(offset, 0, offset - 40, H, palette::WithAlpha(WHITE, alpha * 0.3f));
             break;
@@ -58,16 +58,16 @@ void transition::drawOverlay(TransitionKind kind, float t, float alpha) {
         case TransitionKind::NodeZoom: {
             const float z = motion::easeInOutCubic(t);
             const int r = static_cast<int>(motion::lerp(20.0f, 200.0f, z));
-            DrawCircleLines(layout::CX, layout::FOCAL_Y, r,
+            DrawCircleLines(layout::CX(), layout::FOCAL_Y(), r,
                             palette::WithAlpha(palette::ResearchBlue, alpha * (1.0f - z * 0.5f)));
             DrawRectangle(0, 0, W, H, palette::WithAlpha(BLACK, alpha * z * 0.4f));
             break;
         }
         case TransitionKind::AlertInterrupt: {
             const float flash = motion::pulse(t * 8.0f, 1.0f);
-            DrawRectangle(0, layout::HEADER_Y, W, 24,
+            DrawRectangle(0, layout::HEADER_Y(), W, 24,
                           palette::WithAlpha(palette::AlertRed, alpha * flash * 0.7f));
-            DrawText("!! ALERT !!", layout::CX - 28, layout::HEADER_Y + 6, 6,
+            DrawText("!! ALERT !!", layout::CX() - 28, layout::HEADER_Y() + 6, 6,
                      palette::WithAlpha(WHITE, alpha));
             break;
         }
