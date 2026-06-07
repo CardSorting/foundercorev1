@@ -64,7 +64,11 @@ void SceneMicrosoftPartnership::draw(float sceneTime, float alpha, CameraRig& /*
     DrawText("AZURE SCALE", layout::CX - 34, 216, 6,
              palette::WithAlpha(palette::ArchiveText,
                                 alpha * motion::smoothstep(1.5f, 2.6f, sceneTime)));
-    civ::drawAdoptionCounter(76, 238, 118, story.computeIntensity, palette::CloudViolet,
+    icon::drawMachineLabel(layout::CX - 66, 238, "CLOUD DESCENT", palette::CloudViolet,
+                           alpha * motion::smoothstep(0.8f, 1.7f, sceneTime));
+    icon::drawMachineLabel(layout::CX + 20, 238, "CAPACITY ROUTE", palette::CloudViolet,
+                           alpha * motion::smoothstep(1.8f, 2.8f, sceneTime));
+    civ::drawAdoptionCounter(76, 252, 118, story.computeIntensity, palette::CloudViolet,
                              sceneTime, alpha * motion::smoothstep(2.0f, 3.4f, sceneTime));
 
     civ::drawEditorialFrame({"2019", "MICROSOFT ALLIANCE.", "THE SCALE SHIFTED.",

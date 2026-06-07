@@ -29,23 +29,31 @@ void AnimatedEdge::draw(float time) const {
             break;
 
         case EdgeKind::Capital: {
-            DrawLineEx(from_, end, 1.0f, palette::WithAlpha(color_, 0.5f * alpha_));
+            DrawLineEx(from_, end, 2.0f, palette::WithAlpha(palette::CapitalGoldDim, 0.28f * alpha_));
+            DrawLineEx(from_, end, 1.0f, palette::WithAlpha(color_, 0.72f * alpha_));
             const int packets = 3;
             for (int i = 0; i < packets; ++i) {
                 const float t = motion::loop(dashPhase_ + i * 0.33f, 1.0f);
                 Vector2 p = {from_.x + unit.x * len * t, from_.y + unit.y * len * t};
                 DrawRectangle(px::snap(p.x - 1), px::snap(p.y - 1), 3, 3,
                               palette::WithAlpha(palette::CapitalGold, alpha_));
+                DrawRectangle(px::snap(p.x - 4), px::snap(p.y), 3, 1,
+                              palette::WithAlpha(palette::CapitalGold, 0.22f * alpha_));
             }
             break;
         }
 
         case EdgeKind::Compute: {
-            DrawLineEx(from_, end, 2.0f, palette::WithAlpha(color_, 0.4f * alpha_));
+            DrawLineEx(from_, end, 3.0f, palette::WithAlpha(palette::ArchiveDark, 0.46f * alpha_));
+            DrawLineEx(from_, end, 2.0f, palette::WithAlpha(color_, 0.52f * alpha_));
             const float t = motion::loop(dashPhase_, 1.0f);
             Vector2 p = {from_.x + unit.x * len * t, from_.y + unit.y * len * t};
             DrawRectangle(px::snap(p.x - 1), px::snap(p.y - 1), 2, 2,
                           palette::WithAlpha(palette::TerminalGreen, alpha_));
+            const float t2 = motion::loop(dashPhase_ + 0.5f, 1.0f);
+            Vector2 p2 = {from_.x + unit.x * len * t2, from_.y + unit.y * len * t2};
+            DrawRectangle(px::snap(p2.x - 1), px::snap(p2.y - 1), 2, 2,
+                          palette::WithAlpha(palette::ComputeGreen, 0.55f * alpha_));
             break;
         }
 

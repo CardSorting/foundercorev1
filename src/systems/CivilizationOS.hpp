@@ -31,6 +31,6 @@ void drawMicroLedger(int x, int y, const char* label, const char* value,
 void drawAdoptionCounter(int x, int y, int w, float level, Color accent,
                          float sceneTime, float alpha);
 void drawImpactFlash(float sceneTime, float trigger, Color color, float alpha);
-void drawRewindSpine(float sceneTime, float alpha);
+void drawContextDiagnostics(float time, bool paused, Color accent, float alpha);
 
 } // namespace civ

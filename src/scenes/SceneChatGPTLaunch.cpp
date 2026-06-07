@@ -62,6 +62,8 @@ void SceneChatGPTLaunch::draw(float sceneTime, float alpha, CameraRig& camera,
     const int chars = beats_.passed("prompt_type", sceneTime)
         ? static_cast<int>(motion::clamp01((sceneTime - 0.8f) / 1.5f) * 25) : 0;
     icon::drawChatWindow(chat, prompt, chars, motion::pulse(sceneTime, 1.5f), alpha);
+    icon::drawTokenStream(chat, motion::smoothstep(2.6f, 4.3f, sceneTime),
+                          palette::ArchiveText, sceneTime, alpha);
 
     if (beats_.passed("shockwave", sceneTime)) {
         const float shockT = motion::clamp01((sceneTime - 3.5f) / 2.0f);

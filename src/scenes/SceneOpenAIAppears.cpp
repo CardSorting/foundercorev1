@@ -52,8 +52,8 @@ void SceneOpenAIAppears::draw(float sceneTime, float alpha, CameraRig& /*camera*
     civ::drawBackdrop(sceneTime, alpha, 3);
     civ::drawCenterReticle(sceneTime, palette::InstOpenAI, alpha);
     for (const auto& t : towers_) {
-        icon::drawInstitutionTower(t.base, t.width, t.height, t.body, t.accent,
-                                   sceneTime, 0.2f, alpha * 0.45f);
+        icon::drawInstitutionTowerEx(t.base, t.width, t.height, t.body, t.accent, t.name,
+                                     sceneTime, 0.2f, alpha * 0.45f);
     }
 
     icon::drawLoadingRing({layout::CX, layout::FOCAL_Y}, 22.0f,
@@ -76,7 +76,7 @@ void SceneOpenAIAppears::draw(float sceneTime, float alpha, CameraRig& /*camera*
                      px::snap(openAI_.position().y),
                      palette::WithAlpha(palette::ResearchBlueDim, 0.28f * a));
         }
-        icon::drawFounderBust(pos, palette::ResearchBlueGlow, a);
+        icon::drawFounderBustEx(pos, f.name, palette::ResearchBlueGlow, sceneTime + founderIndex, a);
         if (appear > 0.9f) {
             placard::drawNameplate({pos.x, pos.y + 8.0f}, f.name, palette::InstOpenAI, a * 0.72f);
         }

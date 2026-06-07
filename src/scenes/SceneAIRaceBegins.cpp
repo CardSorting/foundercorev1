@@ -86,6 +86,13 @@ void SceneAIRaceBegins::draw(float sceneTime, float alpha, CameraRig& /*camera*/
         institutions_[i].draw(sceneTime);
     }
 
+    if (beats_.passed("edges_pulse", sceneTime)) {
+        icon::drawMachineLabel(30, 118, "MODEL WAR MAP", palette::ResearchBlue,
+                               alpha * motion::smoothstep(2.5f, 3.4f, sceneTime));
+        icon::drawMachineLabel(168, 328, "COMPUTE FRONTIER", palette::ComputeGreen,
+                               alpha * motion::smoothstep(3.2f, 4.2f, sceneTime));
+    }
+
     if (beats_.passed("end_card", sceneTime)) {
         const float finale = motion::smoothstep(7.0f, 8.5f, sceneTime) * alpha;
         DrawRectangle(22, 306, 226, 42, palette::WithAlpha(palette::ArchiveGraphite, 0.92f * finale));

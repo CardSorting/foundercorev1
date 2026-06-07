@@ -9,50 +9,57 @@
 namespace palette {
 
 // ArchiveDark — backgrounds, grid, muted text
-inline constexpr Color ArchiveDark      = {14, 18, 28, 255};
-inline constexpr Color ArchiveGraphite    = {22, 28, 40, 255};
-inline constexpr Color ArchiveGrid        = {32, 42, 58, 100};
-inline constexpr Color ArchiveMuted       = {90, 102, 128, 255};
-inline constexpr Color ArchiveText        = {210, 218, 232, 255};
+inline constexpr Color ArchiveDark      = {10, 12, 18, 255};
+inline constexpr Color ArchiveGraphite    = {18, 22, 32, 255};
+inline constexpr Color ArchiveGrid        = {28, 36, 50, 120};
+inline constexpr Color ArchiveMuted       = {75, 88, 115, 255};
+inline constexpr Color ArchiveText        = {220, 228, 240, 255};
 
-// ResearchBlue — OpenAI / lab / research
-inline constexpr Color ResearchBlue       = {72, 148, 220, 255};
-inline constexpr Color ResearchBlueDim    = {48, 96, 148, 255};
-inline constexpr Color ResearchBlueGlow   = {120, 180, 240, 120};
+// ResearchBlue — OpenAI / lab / research (Academic Optimism)
+inline constexpr Color ResearchBlue       = {60, 160, 240, 255};
+inline constexpr Color ResearchBlueDim    = {30, 80, 140, 255};
+inline constexpr Color ResearchBlueGlow   = {100, 190, 255, 140};
 
-// CapitalGold — investor / funding flows
-inline constexpr Color CapitalGold        = {220, 176, 64, 255};
-inline constexpr Color CapitalGoldDim     = {160, 128, 48, 255};
+// CapitalGold — investor / funding flows (Market Momentum)
+inline constexpr Color CapitalGold        = {240, 190, 40, 255};
+inline constexpr Color CapitalGoldDim     = {160, 120, 20, 255};
 
-// AlertRed — panic / competitive pressure
-inline constexpr Color AlertRed           = {220, 64, 72, 255};
-inline constexpr Color AlertRedDim        = {140, 40, 48, 255};
-inline constexpr Color AlertYellow          = {232, 192, 64, 255};
+// AlertRed — panic / competitive pressure (Alert/Panic)
+inline constexpr Color AlertRed           = {240, 50, 60, 255};
+inline constexpr Color AlertRedDim        = {140, 30, 40, 255};
+inline constexpr Color AlertYellow          = {250, 210, 40, 255};
 
-// ComputeGreen — terminal / systems / infrastructure
-inline constexpr Color ComputeGreen       = {64, 180, 120, 255};
-inline constexpr Color ComputeGreenDim    = {40, 120, 80, 255};
-inline constexpr Color TerminalGreen        = {80, 200, 120, 255};
+// ComputeGreen — terminal / systems / infrastructure (Compute/Industrial)
+inline constexpr Color ComputeGreen       = {40, 220, 140, 255};
+inline constexpr Color ComputeGreenDim    = {20, 120, 70, 255};
+inline constexpr Color TerminalGreen        = {100, 255, 160, 255};
 
-// CloudViolet — cloud partnership / scale
-inline constexpr Color CloudViolet          = {120, 96, 200, 255};
-inline constexpr Color CloudVioletDim       = {80, 64, 140, 255};
+// CloudViolet — cloud partnership / scale (Platform Shift)
+inline constexpr Color CloudViolet          = {140, 80, 250, 255};
+inline constexpr Color CloudVioletDim       = {80, 40, 160, 255};
 
-// NeutralPaper — documents / historical records
-inline constexpr Color NeutralPaper         = {220, 216, 200, 255};
-inline constexpr Color NeutralPaperBar      = {72, 120, 180, 255};
+// NeutralPaper — documents / historical records (Idealism)
+inline constexpr Color NeutralPaper         = {235, 230, 210, 255};
+inline constexpr Color NeutralPaperBar      = {60, 130, 200, 255};
 
 // Institutional accents (symbolic, not literal logos)
-inline constexpr Color InstGoogle           = {220, 80, 64, 255};
-inline constexpr Color InstMeta               = {64, 120, 220, 255};
-inline constexpr Color InstMicrosoft          = {96, 168, 64, 255};
-inline constexpr Color InstAmazon             = {220, 152, 48, 255};
-inline constexpr Color InstNvidia             = {96, 180, 48, 255};
-inline constexpr Color InstAnthropic          = {200, 168, 128, 255};
-inline constexpr Color InstDeepMind           = {140, 96, 220, 255};
+inline constexpr Color InstGoogle           = {234, 67, 53, 255};  // Google Red
+inline constexpr Color InstMeta               = {0, 129, 251, 255};  // Meta Blue
+inline constexpr Color InstMicrosoft          = {127, 186, 0, 255};  // Microsoft Green
+inline constexpr Color InstAmazon             = {255, 153, 0, 255};  // Amazon Orange
+inline constexpr Color InstNvidia             = {118, 185, 0, 255};  // Nvidia Green
+inline constexpr Color InstAnthropic          = {210, 180, 140, 255}; // Anthropic Tan
+inline constexpr Color InstDeepMind           = {130, 70, 230, 255};
 inline constexpr Color InstOpenAI             = ResearchBlue;
 inline constexpr Color EdgeFlow               = ResearchBlueDim;
-inline constexpr Color GPUPurple              = {120, 88, 200, 255};
+inline constexpr Color GPUPurple              = {150, 100, 250, 255};
+
+// Machine Diagnostics / Metadata
+inline constexpr Color MetaDataGrey           = {50, 65, 90, 255};
+inline constexpr Color SignalWhite            = {255, 255, 255, 255};
+inline constexpr Color TerminalWhite          = {244, 248, 255, 255};
+inline constexpr Color TerminalWhiteDim       = {188, 196, 214, 255};
+inline constexpr Color PhosphorGlow           = {180, 255, 220, 60};
 
 inline Color WithAlpha(Color c, float a) {
     c.a = static_cast<unsigned char>(std::clamp(a, 0.0f, 1.0f) * 255.0f);

@@ -72,9 +72,9 @@ void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
 
     const float towerT = motion::smoothstep(0.3f, 0.8f, sceneTime);
     for (size_t i = 0; i < towers_.size(); ++i) {
-        icon::drawInstitutionTower(towers_[i].base, towers_[i].width, towers_[i].height,
-                                   towers_[i].body, towers_[i].accent, sceneTime + i,
-                                   flash, alpha * towerT * 0.55f);
+        icon::drawInstitutionTowerEx(towers_[i].base, towers_[i].width, towers_[i].height,
+                                     towers_[i].body, towers_[i].accent, towers_[i].name,
+                                     sceneTime + i, flash, alpha * towerT * 0.55f);
         icon::drawAlertPanel({towers_[i].base.x - 8, towers_[i].base.y - towers_[i].height - 14},
                              16, 10, flash, alpha * towerT);
     }
@@ -82,16 +82,23 @@ void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
     const Rectangle terminal = {32, 110, 206, 106};
     icon::drawChatWindow(terminal, "What changed tech?", 18,
                          motion::pulse(sceneTime, 1.5f), alpha);
+    icon::drawTokenStream(terminal, motion::smoothstep(0.5f, 2.2f, sceneTime),
+                          palette::ArchiveText, sceneTime, alpha * 0.72f);
     DrawText("PUBLIC AI", layout::CX - 22, 228, 6,
              palette::WithAlpha(palette::ArchiveText, alpha * motion::smoothstep(0.6f, 1.1f, sceneTime)));
+    icon::drawMachineLabel(38, 222, "INTERFACE BREACH", palette::AlertRed,
+                           alpha * motion::smoothstep(0.8f, 1.5f, sceneTime));
     civ::drawAdoptionCounter(52, 240, 166, story.adoptionLevel, palette::ArchiveText,
                              sceneTime, alpha * motion::smoothstep(0.8f, 1.4f, sceneTime));
 
     const float startupT = motion::smoothstep(1.0f, 2.5f, sceneTime);
     for (size_t i = 0; i < startups_.size(); ++i) {
         const float a = alpha * startupT * motion::smoothstep(1.0f + i * 0.05f, 1.4f + i * 0.05f, sceneTime);
-        DrawCircle(px::snap(startups_[i].x), px::snap(startups_[i].y), 3,
-                   palette::WithAlpha(palette::InstOpenAI, a));
+        const float sparkY = startups_[i].y - motion::loop(sceneTime * 2.5f + i * 0.2f, 1.0f) * 40.0f;
+        DrawCircle(px::snap(startups_[i].x), px::snap(sparkY), 2,
+                   palette::WithAlpha(palette::InstOpenAI, a * (1.0f - motion::loop(sceneTime * 2.5f + i * 0.2f, 1.0f))));
+        // Glowing spark trail
+        DrawLine(px::snap(startups_[i].x), px::snap(sparkY), px::snap(startups_[i].x), px::snap(sparkY + 6), palette::WithAlpha(palette::InstOpenAI, a * 0.3f));
     }
 
     if (beats_.passed("capital_flood", sceneTime)) {

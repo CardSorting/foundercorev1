@@ -43,20 +43,28 @@ void SceneRewind::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                             story, sceneTime, alpha);
 
     const float scrub = motion::smoothstep(0.0f, 2.4f, sceneTime);
+    
+    // REWINDING SCANLINES (Aggressive upward movement)
+    for (int i = 0; i < 6; i++) {
+        const float scanY = motion::loop(-sceneTime * 2.0f + i * 0.16f, 1.0f) * px::VH;
+        DrawRectangle(0, static_cast<int>(scanY), px::VW, 2, palette::WithAlpha(palette::CapitalGold, 0.12f * alpha * (1.0f - scrub)));
+    }
+
     civ::drawRewindSpine(sceneTime, alpha);
 
     const Rectangle ghost = {48, 112, 174, 66};
     icon::drawChatWindow(ghost, "What changed tech?", 18,
                          motion::pulse(sceneTime, 1.5f),
                          alpha * (1.0f - scrub) * 0.46f);
-
-    for (int i = 0; i < 9; ++i) {
-        const int y = layout::CENTER_Y + 22 + i * 28;
-        const float t = motion::loop(sceneTime * 1.7f + i * 0.11f, 1.0f);
-        const int offset = px::snap((0.5f - t) * 86.0f);
-        DrawRectangle(22 + offset, y, 226, 2,
-                      palette::WithAlpha(i % 2 ? palette::AlertRed : palette::ResearchBlue,
-                                         alpha * (1.0f - scrub * 0.45f) * 0.12f));
+    
+    // REVERSE PACKET ROUTING (Diverging from center)
+    for (int i = 0; i < 12; i++) {
+        const float t = motion::loop(-sceneTime * 1.5f + i * 0.08f, 1.0f);
+        const float ang = i * 0.523f;
+        const float r = t * 120.0f;
+        DrawRectangle(layout::CX + static_cast<int>(std::cos(ang) * r), 
+                      layout::FOCAL_Y + static_cast<int>(std::sin(ang) * r), 
+                      2, 2, palette::WithAlpha(palette::AlertRed, alpha * (1.0f - scrub) * (1.0f - t)));
     }
 
     if (beats_.passed("history_lock", sceneTime)) {

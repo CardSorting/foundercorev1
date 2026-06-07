@@ -83,6 +83,19 @@ The shared `CivilizationOS` layer provides editorial headers, payoff ticks,
 state gauges, rewind spines, impact flashes, signal rain, and center reticles.
 Scenes compose through that layer instead of drawing independent chrome.
 
+## Divine Pixel Pass
+
+The sprite layer now favors authored editorial silhouettes over plain primitives:
+
+- Identity-aware institutional towers for Google, Microsoft, Meta, Amazon,
+  NVIDIA, and OpenAI-style research systems
+- Symbolic founder bust icons with posture variants and constellation labels
+- Heavier GPU rack sprites with server blades, heat shimmer, LEDs, and cables
+- ChatGPT terminal treatment with token streams, sacred-interface framing, and
+  terminal diagnostics
+- Selective dither bands, pixel blooms, micrographs, machine labels, and
+  segmented conduits for controlled machine-life detail
+
 ## Visual Language
 
 Frames are composed as top headline, center visual object, and bottom context.
@@ -119,6 +132,8 @@ src/scenes/     10 beat-driven scenes
 - **TransitionEffect** — rewind smash, timeline whip, data wipe, node zoom, alert interrupt, terminal boot
 - **CivilizationOS** — vertical editorial frame, payoff meter, context footer,
   signal texture, rewind spine, impact flashes
+- **PrimitiveIcon** — authored pixel sprites for institutions, terminals,
+  founders, GPU racks, packet routes, dither, and pixel bloom
 
 Narration script and beat timings: `src/core/NarrationBeats.hpp`
 

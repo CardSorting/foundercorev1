@@ -65,6 +65,9 @@ void SceneComputeChanges::draw(float sceneTime, float alpha, CameraRig& /*camera
         DrawRectangle(40 + i * 34, 346 - px::snap(heat * 54.0f), 16, px::snap(heat * 54.0f),
                       palette::WithAlpha(palette::AlertRed, alpha * 0.25f));
     }
+    icon::drawInstitutionTowerEx({218, 344}, 28, 122, palette::InstNvidia, palette::ComputeGreen,
+                                 "NVIDIA", sceneTime, story.computeIntensity,
+                                 alpha * motion::smoothstep(2.2f, 4.4f, sceneTime) * 0.78f);
     icon::drawDataCenterRack({layout::CX, 336}, 120, 42, sceneTime, alpha);
 
     const int gpuCount = beats_.passed("gpu_multiply", sceneTime)
@@ -84,6 +87,10 @@ void SceneComputeChanges::draw(float sceneTime, float alpha, CameraRig& /*camera
              palette::WithAlpha(palette::ComputeGreen, alpha * motion::smoothstep(3.0f, 4.0f, sceneTime)));
     DrawText("HEAT / POWER / SCALE", layout::CX - 48, 326, 5,
              palette::WithAlpha(palette::ArchiveMuted, alpha * story.computeIntensity));
+    icon::drawMachineLabel(38, 118, "LOAD SYNC", palette::ComputeGreen,
+                           alpha * motion::smoothstep(4.0f, 5.2f, sceneTime));
+    icon::drawMachineLabel(180, 118, "GPU FORTRESS", palette::ComputeGreen,
+                           alpha * motion::smoothstep(3.0f, 4.2f, sceneTime));
 
     civ::drawEditorialFrame({"2018", "COMPUTE BECAME GRAVITY.", "INFRASTRUCTURE TOOK OVER.",
                              "VISUAL TENSION", "GPU TOWERS / HEAT BARS",

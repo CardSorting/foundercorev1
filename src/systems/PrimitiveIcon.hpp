@@ -8,7 +8,14 @@ namespace icon {
 void drawInstitutionTower(Vector2 base, int width, int height, Color body, Color accent,
                           float time, float labPulse, float alpha = 1.0f);
 
+void drawInstitutionTowerEx(Vector2 base, int width, int height, Color body, Color accent,
+                            const char* identity, float time, float labPulse,
+                            float alpha = 1.0f);
+
 void drawFounderBust(Vector2 pos, Color color, float alpha = 1.0f);
+
+void drawFounderBustEx(Vector2 pos, const char* identity, Color color,
+                       float time, float alpha = 1.0f);
 
 void drawPaperIcon(Vector2 pos, float alpha = 1.0f);
 
@@ -19,6 +26,9 @@ void drawCloudNode(Vector2 pos, int size, Color color, float time, float alpha =
 
 void drawChatWindow(Rectangle bounds, const char* prompt, int charsVisible,
                     float cursorBlink, float alpha = 1.0f);
+
+void drawTokenStream(Rectangle bounds, float activation, Color accent,
+                     float time, float alpha = 1.0f);
 
 void drawInvestorNode(Vector2 pos, float alpha, float time);
 
@@ -38,10 +48,27 @@ void drawUserDot(Vector2 pos, Color color, float alpha);
 
 void drawPipelineSegment(Vector2 from, Vector2 to, Color color, float segmentPhase, float alpha);
 
+void drawPixelBloom(Vector2 center, int radius, Color color, float alpha = 1.0f);
+
+void drawDitherRect(Rectangle bounds, Color color, float strength, int phase, float alpha = 1.0f);
+
+void drawMachineLabel(int x, int y, const char* label, Color accent, float alpha = 1.0f);
+
 void drawGridBackground(float time, float alpha = 1.0f);
 
 void drawHorizonLine(int y, Color color, float alpha = 1.0f);
 
 void drawMapContour(float time, float alpha = 1.0f);
+
+void drawGradientDither(Rectangle bounds, Color top, Color bottom, float strength,
+                        int phase, float alpha = 1.0f);
+
+void drawAtmosphericGlow(Rectangle bounds, Color color, float strength, float alpha = 1.0f);
+
+void drawEdgeHighlight(int x, int y, int w, int h, Color color, float alpha = 1.0f);
+
+void drawCRTRollback(float sceneTime, float scrub, float alpha);
+
+void drawSyncWave(int x, int y, int w, float time, Color color, float alpha = 1.0f);
 
 } // namespace icon

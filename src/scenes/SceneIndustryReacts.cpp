@@ -82,7 +82,8 @@ void SceneIndustryReacts::draw(float sceneTime, float alpha, CameraRig& /*camera
 
     for (const auto& t : towers_) {
         const float flash = motion::pulse(sceneTime, 2.5f);
-        icon::drawInstitutionTower(t.base, t.width, t.height, t.body, t.accent, sceneTime, flash, alpha);
+        icon::drawInstitutionTowerEx(t.base, t.width, t.height, t.body, t.accent, t.name,
+                                     sceneTime, flash, alpha);
         icon::drawAlertPanel({t.base.x - 8, t.base.y - t.height - 12}, 14, 8, flash, alpha);
     }
 

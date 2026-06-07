@@ -1,4 +1,5 @@
 #include "systems/CivilizationOS.hpp"
+#include "systems/MachineLife.hpp"
 #include "core/Layout.hpp"
 #include "core/Motion.hpp"
 #include "render/Palette.hpp"
@@ -27,6 +28,26 @@ void bar(int x, int y, int w, float value, Color color, float alpha) {
     DrawRectangle(x, y, w, 4, palette::WithAlpha(palette::ArchiveMuted, 0.18f * alpha));
     DrawRectangle(x, y, fill, 4, palette::WithAlpha(color, 0.82f * alpha));
     DrawRectangleLines(x, y, w, 4, palette::WithAlpha(palette::ArchiveMuted, 0.32f * alpha));
+}
+
+void ditherBand(int x, int y, int w, int h, Color color, int phase, float alpha) {
+    for (int yy = 0; yy < h; yy += 2) {
+        const int start = ((yy + phase) % 4 == 0) ? 0 : 2;
+        for (int xx = start; xx < w; xx += 4) {
+            DrawRectangle(x + xx, y + yy, 1, 1, palette::WithAlpha(color, 0.22f * alpha));
+        }
+    }
+}
+
+void microGraph(int x, int y, int w, Color accent, float sceneTime, float alpha) {
+    DrawRectangle(x, y, w, 14, palette::WithAlpha(palette::ArchiveDark, 0.62f * alpha));
+    for (int i = 0; i < w; i += 3) {
+        const float v = motion::pulse(sceneTime * 0.35f + i * 0.12f, 0.85f);
+        const int h = 2 + px::snap(v * 9.0f);
+        DrawRectangle(x + i, y + 12 - h, 2, h,
+                      palette::WithAlpha(accent, (0.25f + v * 0.35f) * alpha));
+    }
+    DrawRectangleLines(x, y, w, 14, palette::WithAlpha(palette::ArchiveMuted, 0.22f * alpha));
 }
 
 void drawZoneRails(float alpha) {
@@ -58,39 +79,56 @@ void drawPayoffMeter(float sceneTime, int density, Color accent, float alpha) {
 void drawFooterSystem(const EditorialCue& cue, const StoryState& story,
                       float sceneTime, float alpha) {
     DrawRectangle(0, layout::CONTEXT_Y, px::VW, layout::CONTEXT_H,
-                  palette::WithAlpha(palette::ArchiveGraphite, 0.72f * alpha));
-    DrawRectangle(0, layout::CONTEXT_Y, px::VW, 8,
-                  palette::WithAlpha(cue.accent, 0.18f * alpha));
+                  palette::WithAlpha(palette::ArchiveGraphite, 0.88f * alpha));
+    DrawRectangle(0, layout::CONTEXT_Y, px::VW, 1,
+                  palette::WithAlpha(palette::ArchiveText, 0.12f * alpha));
+    
+    // Bottom accent bar
+    DrawRectangle(0, px::VH - 4, px::VW, 4, palette::WithAlpha(cue.accent, 0.25f * alpha));
 
     char sceneBuf[24];
-    std::snprintf(sceneBuf, sizeof(sceneBuf), "SCENE %02d", cue.sceneNumber);
-    drawMicroLedger(12, layout::CONTEXT_Y + 12, sceneBuf,
-                    cue.systemTag ? cue.systemTag : "STORY ENGINE", cue.accent, alpha);
+    std::snprintf(sceneBuf, sizeof(sceneBuf), "ARCADE_SYS_%02d", cue.sceneNumber);
+    drawMicroLedger(12, layout::CONTEXT_Y + 12, "TERMINAL", sceneBuf, cue.accent, alpha);
 
-    drawMicroLedger(12, layout::CONTEXT_Y + 28, "FOCUS",
-                    story.activeInstitution ? story.activeInstitution : "SYSTEM", cue.accent, alpha);
-    drawMicroLedger(112, layout::CONTEXT_Y + 12, "CONCEPT",
-                    story.activeConcept ? story.activeConcept : "ERA", cue.accent, alpha);
-    drawMicroLedger(112, layout::CONTEXT_Y + 28, "YEAR",
+    drawMicroLedger(12, layout::CONTEXT_Y + 28, "OPERATOR",
+                    story.activeInstitution ? story.activeInstitution : "ROOT", cue.accent, alpha);
+    drawMicroLedger(112, layout::CONTEXT_Y + 12, "REGIME",
+                    story.activeConcept ? story.activeConcept : "HISTORY", cue.accent, alpha);
+    drawMicroLedger(112, layout::CONTEXT_Y + 28, "CHRONO",
                     cue.year ? cue.year : "----", cue.accent, alpha);
 
-    tinyText(cue.footerLeft ? cue.footerLeft : "FLOW ENGINE ONLINE",
-             12, layout::CONTEXT_Y + 45, palette::WithAlpha(palette::ArchiveMuted, 0.95f * alpha));
-    tinyText(cue.footerRight ? cue.footerRight : "TIMELINE SYNC",
-             152, layout::CONTEXT_Y + 45, palette::WithAlpha(palette::ArchiveMuted, 0.95f * alpha));
+    // Active diagnostic pulses
+    for (int i = 0; i < 3; i++) {
+        const float ledPulse = motion::pulse(sceneTime + i, 2.0f);
+        DrawRectangle(px::VW - 45 + i * 12, layout::CONTEXT_Y + 12, 8, 4, palette::WithAlpha(cue.accent, alpha * (0.2f + ledPulse * 0.6f)));
+    }
 
-    bar(12, layout::CONTEXT_Y + 56, 46, story.tensionLevel, palette::AlertRed, alpha);
-    bar(70, layout::CONTEXT_Y + 56, 46, story.adoptionLevel, palette::ArchiveText, alpha);
-    bar(128, layout::CONTEXT_Y + 56, 46, story.capitalIntensity, palette::CapitalGold, alpha);
-    bar(186, layout::CONTEXT_Y + 56, 46, story.computeIntensity, palette::ComputeGreen, alpha);
-    tinyText("PANIC", 12, layout::CONTEXT_Y + 63, palette::WithAlpha(palette::ArchiveMuted, 0.65f * alpha));
-    tinyText("ADOPT", 70, layout::CONTEXT_Y + 63, palette::WithAlpha(palette::ArchiveMuted, 0.65f * alpha));
-    tinyText("CAP", 128, layout::CONTEXT_Y + 63, palette::WithAlpha(palette::ArchiveMuted, 0.65f * alpha));
-    tinyText("GPU", 186, layout::CONTEXT_Y + 63, palette::WithAlpha(palette::ArchiveMuted, 0.65f * alpha));
+    tinyText(cue.footerLeft ? cue.footerLeft : "EDITORIAL CORE SYNCED",
+             12, layout::CONTEXT_Y + 46, palette::WithAlpha(palette::ArchiveMuted, 0.95f * alpha));
+    tinyText(cue.footerRight ? cue.footerRight : "PIXEL_PASS_ACTIVE",
+             142, layout::CONTEXT_Y + 46, palette::WithAlpha(palette::ArchiveMuted, 0.95f * alpha));
 
-    const int scanX = 12 + px::snap(motion::loop(sceneTime * 0.18f, 1.0f) * 220.0f);
-    DrawRectangle(scanX, layout::CONTEXT_Y + 8, 2, 58,
-                  palette::WithAlpha(cue.accent, 0.16f * alpha));
+    char clockBuf[24];
+    std::snprintf(clockBuf, sizeof(clockBuf), "FRAME_%06d", static_cast<int>(sceneTime * 60.0f));
+    tinyText(clockBuf, 212, layout::CONTEXT_Y + 46,
+             palette::WithAlpha(cue.accent, 0.78f * alpha));
+    
+    microGraph(212, layout::CONTEXT_Y + 12, 42, cue.accent, sceneTime, alpha);
+
+    // Power/System levels
+    bar(12, layout::CONTEXT_Y + 58, 46, story.tensionLevel, palette::AlertRed, alpha);
+    bar(70, layout::CONTEXT_Y + 58, 46, story.adoptionLevel, palette::ArchiveText, alpha);
+    bar(128, layout::CONTEXT_Y + 58, 46, story.capitalIntensity, palette::CapitalGold, alpha);
+    bar(186, layout::CONTEXT_Y + 58, 46, story.computeIntensity, palette::ComputeGreen, alpha);
+    
+    tinyText("TEN", 12, layout::CONTEXT_Y + 65, palette::WithAlpha(palette::ArchiveMuted, 0.65f * alpha));
+    tinyText("ADP", 70, layout::CONTEXT_Y + 65, palette::WithAlpha(palette::ArchiveMuted, 0.65f * alpha));
+    tinyText("CAP", 128, layout::CONTEXT_Y + 65, palette::WithAlpha(palette::ArchiveMuted, 0.65f * alpha));
+    tinyText("GPU", 186, layout::CONTEXT_Y + 65, palette::WithAlpha(palette::ArchiveMuted, 0.65f * alpha));
+
+    const int scanX = 12 + px::snap(motion::loop(sceneTime * 0.12f, 1.0f) * 220.0f);
+    DrawRectangle(scanX, layout::CONTEXT_Y + 2, 1, 62,
+                  palette::WithAlpha(cue.accent, 0.22f * alpha));
 }
 
 void drawEditorialStrike(const EditorialCue& cue, float sceneTime, float alpha) {
@@ -143,6 +181,15 @@ void drawBackdrop(float sceneTime, float alpha, int density) {
         DrawLine(0, y, px::VW, y, palette::WithAlpha(BLACK, 0.08f * alpha));
     }
 
+    ditherBand(0, layout::CENTER_Y, 38, layout::CENTER_H,
+               palette::ArchiveMuted, px::snap(sceneTime * 6.0f), alpha * 0.34f);
+    ditherBand(px::VW - 38, layout::CENTER_Y, 38, layout::CENTER_H,
+               palette::ArchiveMuted, px::snap(sceneTime * 6.0f) + 2, alpha * 0.28f);
+    DrawRectangle(0, layout::CENTER_Y, 10, layout::CENTER_H,
+                  palette::WithAlpha(BLACK, 0.18f * alpha));
+    DrawRectangle(px::VW - 10, layout::CENTER_Y, 10, layout::CENTER_H,
+                  palette::WithAlpha(BLACK, 0.18f * alpha));
+
     const int microRows = 7 + density * 2;
     for (int i = 0; i < microRows; ++i) {
         const int x = 8 + (i * 37) % (px::VW - 28);
@@ -150,6 +197,13 @@ void drawBackdrop(float sceneTime, float alpha, int density) {
         const float blink = motion::pulse(sceneTime + i * 0.41f, 0.75f);
         DrawRectangle(x, y, 8 + (i % 4) * 5, 1,
                       palette::WithAlpha(palette::ArchiveMuted, alpha * (0.06f + blink * 0.08f)));
+    }
+
+    for (int i = 0; i < density; ++i) {
+        const int x = 14 + i * 23;
+        microGraph(x, layout::CENTER_BOTTOM - 18 - (i % 2) * 11, 20,
+                   i % 2 ? palette::ArchiveMuted : palette::ResearchBlue,
+                   sceneTime + i, alpha * 0.35f);
     }
 
     drawZoneRails(alpha);

@@ -42,8 +42,9 @@ void SceneBeforeAIRace::draw(float sceneTime, float alpha, CameraRig& /*camera*/
     for (size_t i = 0; i < towers_.size(); ++i) {
         const float t = motion::delayedLerp(0.0f, 1.0f, sceneTime, 0.4f + i * 0.25f, 0.5f);
         const float lab = beats_.passed("lab_pulse", sceneTime) ? motion::pulse(sceneTime, 0.5f) * 0.6f : 0.2f;
-        icon::drawInstitutionTower(towers_[i].base, towers_[i].width, towers_[i].height,
-                                   towers_[i].body, towers_[i].accent, sceneTime, lab, alpha * t);
+        icon::drawInstitutionTowerEx(towers_[i].base, towers_[i].width, towers_[i].height,
+                                     towers_[i].body, towers_[i].accent, towers_[i].name,
+                                     sceneTime, lab, alpha * t);
         if (t > 0.5f) {
             placard::drawNameplate({towers_[i].base.x, towers_[i].base.y - towers_[i].height - 4},
                                    towers_[i].name, towers_[i].accent, alpha * t * 0.8f);
