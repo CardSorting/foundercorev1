@@ -20,7 +20,7 @@ struct EditorialCue {
 float payoffPulse(float sceneTime, float interval = 1.25f);
 float impactAfter(float sceneTime, float trigger, float duration = 0.22f);
 
-void drawBackdrop(float sceneTime, float alpha, int density);
+void drawBackdrop(float sceneTime, float alpha, int density, Color accent = WHITE);
 void drawEditorialFrame(const EditorialCue& cue, const StoryState& story,
                         float sceneTime, float alpha);
 void drawCenterReticle(float sceneTime, Color accent, float alpha);
@@ -31,6 +31,6 @@ void drawMicroLedger(int x, int y, const char* label, const char* value,
 void drawAdoptionCounter(int x, int y, int w, float level, Color accent,
                          float sceneTime, float alpha);
 void drawImpactFlash(float sceneTime, float trigger, Color color, float alpha);
-void drawContextDiagnostics(float time, bool paused, Color accent, float alpha);
+void drawRewindSpine(float sceneTime, float alpha);
 
 } // namespace civ

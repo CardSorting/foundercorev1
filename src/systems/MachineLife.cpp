@@ -9,13 +9,25 @@
 namespace life {
 namespace {
 
+float gAmbient = 0.0f;
+bool gMicroDetail = false;
+
 void tinyHex(int x, int y, unsigned seed, Color accent, float alpha) {
     char buf[8];
     std::snprintf(buf, sizeof(buf), "%04X", (seed * 7919u + 104729u) & 0xFFFFu);
     DrawText(buf, x, y, 4, palette::WithAlpha(accent, alpha));
 }
 
+static void rect(int x, int y, int w, int h, Color c) {
+    DrawRectangle(x, y, w, h, c);
+}
+
 } // namespace
+
+void tick(float dt) { gAmbient += dt; }
+float ambientTime() { return gAmbient; }
+void setMicroDetailActive(bool active) { gMicroDetail = active; }
+bool microDetailActive() { return gMicroDetail; }
 
 void drawScanlineDrift(float time, float alpha) {
     const int drift = px::snap(motion::loop(time * 0.11f, 1.0f) * layout::CENTER_H);
@@ -88,18 +100,48 @@ void drawContextDiagnostics(float time, bool paused, Color accent, float alpha) 
     }
 }
 
+void drawPremonition(float time, float alpha, Color color) {
+    // TIER 4 — PREMONITION: Future pressure entering frame early.
+    // Subtle pulses or ghosts in the margins
+    const float pulse = motion::pulse(time * 0.5f, 3.0f);
+    if (pulse > 0.6f) {
+        const float a = (pulse - 0.6f) / 0.4f * 0.08f * alpha;
+        DrawRectangle(0, 0, px::VW, px::VH, palette::WithAlpha(color, a));
+        // Ghostly institutional silhouettes in corners
+        for (int i = 0; i < 4; i++) {
+            const int cornerX = (i % 2) ? px::VW - 40 : 0;
+            const int cornerY = (i / 2) ? px::VH - 40 : 0;
+            rect(cornerX, cornerY, 40, 40, palette::WithAlpha(color, a * 0.5f));
+        }
+    }
+}
+
 void drawAmbient(float time, float alpha, int density) {
     drawScanlineDrift(time, alpha);
     drawMarginPackets(time, alpha * (0.5f + density * 0.08f));
     drawInfrastructureBreath(time, alpha);
 
-    const int ledRows = 3 + density;
+    // TIER 3 — MACHINE LIFE: Tiny environmental intelligence.
+    const int ledRows = 5 + density * 2;
     for (int i = 0; i < ledRows; ++i) {
-        const int x = 20 + (i * 47) % (px::VW - 44);
-        const int y = layout::CENTER_Y + 14 + (i * 37) % (layout::CENTER_H - 40);
-        const float blink = motion::pulse(time + i * 0.31f, 1.6f);
-        DrawRectangle(x, y, 5, 1,
-                      palette::WithAlpha(palette::ArchiveText, alpha * (0.04f + blink * 0.06f)));
+        const int x = 12 + (i * 41) % (px::VW - 24);
+        const int y = layout::CENTER_Y + 8 + (i * 31) % (layout::CENTER_H - 16);
+        const float blink = motion::pulse(time + i * 0.45f, 2.0f);
+        
+        // Metadata cycling
+        if (i % 3 == 0 && blink > 0.7f) {
+            tinyHex(x, y, static_cast<unsigned>(time * 10.0f) + i, palette::ArchiveMuted, alpha * 0.25f);
+        } else {
+            // Blinking LEDs
+            rect(x, y, 2, 2, palette::WithAlpha(palette::ArchiveText, alpha * (0.05f + blink * 0.15f)));
+        }
+    }
+
+    // Packet flicker in central band
+    for (int i = 0; i < 4; i++) {
+        const float packetT = motion::loop(time * 0.8f + i * 0.25f, 1.0f);
+        const int py = layout::CENTER_Y + px::snap(packetT * layout::CENTER_H);
+        rect(layout::CX - 20, py, 40, 1, palette::WithAlpha(palette::ArchiveGrid, 0.15f * alpha));
     }
 }
 

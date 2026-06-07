@@ -4,6 +4,7 @@
 #include "core/BeatTimeline.hpp"
 #include "core/VisualEvent.hpp"
 #include "systems/Timeline.hpp"
+#include "systems/AnimatedNode.hpp"
 #include <vector>
 
 class SceneChatGPTLaunch : public Scene {
@@ -23,6 +24,7 @@ private:
     BeatTimeline beats_;
     VisualEventQueue events_;
     Timeline timeline_;
+    AnimatedNode openAI_;
     struct BurstIcon { Vector2 dir; const char* label; };
     std::vector<BurstIcon> bursts_;
     std::vector<Vector2> userDots_;

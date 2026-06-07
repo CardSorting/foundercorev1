@@ -179,8 +179,76 @@ void drawInstitutionTower(Vector2 base, int width, int height, Color body, Color
     drawInstitutionTowerEx(base, width, height, body, accent, nullptr, time, labPulse, alpha);
 }
 
+void drawOpenAINode(Vector2 pos, float size, OpenAIEvolution phase, float time, float alpha) {
+    const int cx = px::snap(pos.x);
+    const int cy = px::snap(pos.y);
+    const int s = px::snap(size);
+    const float pulse = motion::pulse(time, 0.5f);
+
+    switch (phase) {
+        case OpenAIEvolution::Research:
+            // PHASE 1 — RESEARCH NODE: Small, clean, minimal, academic. Soft blue pulse.
+            drawPixelBloom(pos, s + 4, palette::ResearchBlue, alpha * 0.4f);
+            DrawCircle(cx, cy, px::snap(s * 0.4f + pulse * 2.0f), palette::WithAlpha(palette::ResearchBlue, alpha * 0.85f));
+            DrawCircleLines(cx, cy, px::snap(s * 0.6f + pulse * 1.0f), palette::WithAlpha(palette::ResearchBlue, alpha * 0.5f));
+            // Academic rays
+            for (int i = 0; i < 4; i++) {
+                const float a = time * 0.15f + i * 1.57f;
+                rect(cx + px::snap(std::cos(a) * s * 0.8f) - 1, cy + px::snap(std::sin(a) * s * 0.8f) - 1, 2, 2, palette::WithAlpha(palette::ResearchBlue, alpha * 0.4f));
+            }
+            break;
+
+        case OpenAIEvolution::Compute:
+            // PHASE 2 — COMPUTE ERA: Larger, denser, infrastructural. GPU tendrils.
+            drawPixelBloom(pos, s + 8, palette::GPUPurple, alpha * 0.35f);
+            rect(cx - s / 2, cy - s / 2, s, s, palette::WithAlpha(palette::ArchiveGraphite, alpha * 0.95f));
+            rectOutline(cx - s / 2, cy - s / 2, s, s, palette::WithAlpha(palette::GPUPurple, alpha * 0.8f));
+            // Internal core
+            DrawCircle(cx, cy, px::snap(s * 0.25f + pulse * 2.0f), palette::WithAlpha(palette::GPUPurple, alpha));
+            // Infrastructure tendrils
+            for (int i = 0; i < 6; i++) {
+                const float a = i * 1.047f + time * 0.4f;
+                const int tx = cx + px::snap(std::cos(a) * s * 0.7f);
+                const int ty = cy + px::snap(std::sin(a) * s * 0.7f);
+                rect(tx - 2, ty - 2, 4, 4, palette::WithAlpha(palette::ComputeGreenDim, alpha * 0.6f));
+                DrawLine(cx, cy, tx, ty, palette::WithAlpha(palette::GPUPurple, alpha * 0.3f));
+            }
+            break;
+
+        case OpenAIEvolution::ChatGPT:
+            // PHASE 3 — CHATGPT ERA: Bright, centralized, public-facing. White terminal energy.
+            drawPixelBloom(pos, s + 12, palette::TerminalWhite, alpha * 0.45f);
+            drawAtmosphericGlow({pos.x - s, pos.y - s, size * 2, size * 2}, palette::TerminalWhite, 0.5f, alpha * 0.4f);
+            DrawCircle(cx, cy, px::snap(s * 0.5f + pulse * 3.0f), palette::WithAlpha(palette::TerminalWhite, alpha));
+            DrawCircleLines(cx, cy, px::snap(s * 0.8f), palette::WithAlpha(palette::TerminalWhite, alpha * 0.6f));
+            // Public signal flood
+            for (int i = 0; i < 12; i++) {
+                const float a = i * 0.523f + time * 1.2f;
+                const float r = s * 0.9f + motion::loop(time * 2.0f + i * 0.1f, 1.0f) * 20.0f;
+                rect(cx + px::snap(std::cos(a) * r), cy + px::snap(std::sin(a) * r), 2, 2, palette::WithAlpha(palette::TerminalWhite, alpha * (1.0f - (r - s) / 20.0f)));
+            }
+            break;
+
+        case OpenAIEvolution::Nexus:
+            // PHASE 4 — AI RACE CENTER: Civilization-scale intelligence nexus. Gravitational.
+            drawPixelBloom(pos, s + 24, palette::ResearchBlue, alpha * 0.5f);
+            drawAtmosphericGlow({pos.x - s * 2, pos.y - s * 2, size * 4, size * 4}, palette::ResearchBlue, 0.6f, alpha * 0.5f);
+            // Multi-layered nexus rings
+            for (int i = 0; i < 3; i++) {
+                const float r = s * (0.6f + i * 0.4f) + pulse * 4.0f;
+                const float a = time * (0.5f + i * 0.3f);
+                DrawCircleLines(cx, cy, px::snap(r), palette::WithAlpha(palette::ResearchBlue, alpha * (0.8f - i * 0.2f)));
+                // Orbiting satellites
+                rect(cx + px::snap(std::cos(a) * r) - 2, cy + px::snap(std::sin(a) * r) - 2, 4, 4, palette::WithAlpha(palette::SignalWhite, alpha));
+            }
+            DrawCircle(cx, cy, px::snap(s * 0.4f), palette::WithAlpha(palette::ResearchBlue, alpha));
+            break;
+    }
+}
+
 void drawInstitutionTowerEx(Vector2 base, int width, int height, Color body, Color accent,
-                            const char* identity, float time, float labPulse, float alpha) {
+                            const char* identity, float time, float labPulse, float alpha,
+                            OpenAIEvolution phase) {
     const int x = px::snap(base.x - width / 2.0f);
     const int y = px::snap(base.y - height);
     const Color fill = palette::WithAlpha(dim(body, 0.28f), 0.74f * alpha);
@@ -277,22 +345,7 @@ void drawInstitutionTowerEx(Vector2 base, int width, int height, Color body, Col
         rect(x + width + 1, y + 12, 4, height - 24, palette::WithAlpha(palette::ComputeGreenDim, 0.55f * alpha));
         dataArtery(x + width / 2, y + 6, height - 12, palette::ComputeGreen, time, alpha);
     } else if (openai) {
-        const float expand = 0.6f + labPulse * 0.5f;
-        const int pad = px::snap(10.0f - expand * 3.0f);
-        rect(x + pad, y + pad, width - pad * 2, height - pad * 2,
-             palette::WithAlpha(dim(body, 0.06f), 0.58f * alpha));
-        drawEdgeHighlight(x + pad, y + pad, width - pad * 2, height - pad * 2, edge, alpha);
-        rectOutline(x + pad, y + pad, width - pad * 2, height - pad * 2, edge);
-        const int cx = x + width / 2;
-        const int cy = y + height / 2;
-        DrawCircleLines(cx, cy, px::snap((width / 3) * expand), palette::WithAlpha(accent, 0.48f * alpha));
-        DrawCircle(cx, cy, px::snap(3 + labPulse * 2), palette::WithAlpha(accent, 0.88f * alpha));
-        for (int i = 0; i < 4; ++i) {
-            const float a = time * 0.3f + i * 1.5707963f;
-            rect(cx + px::snap(std::cos(a) * 8.0f * expand) - 1,
-                 cy + px::snap(std::sin(a) * 8.0f * expand) - 1, 2, 2,
-                 palette::WithAlpha(palette::TerminalWhite, 0.55f * alpha));
-        }
+        drawOpenAINode({base.x, base.y - height / 2.0f}, width, phase, time, alpha);
     } else {
         rect(x, y, width, height, fill);
         drawEdgeHighlight(x, y, width, height, edge, alpha * 0.35f);
@@ -383,39 +436,38 @@ void drawPaperIcon(Vector2 pos, float alpha) {
 void drawGpuBlock(Vector2 pos, int w, int h, Color color, float time, float heat, float alpha) {
     const int x = px::snap(pos.x - w / 2.0f);
     const int y = px::snap(pos.y - h / 2.0f);
-    rect(x + 1, y + 2, w, h, palette::WithAlpha(BLACK, 0.3f * alpha));
-    rect(x, y + 1, w, h - 1, palette::WithAlpha(dim(color, 0.42f), 0.92f * alpha));
-    rect(x + 1, y, w - 2, 3, palette::WithAlpha(color, 0.78f * alpha));
-    drawEdgeHighlight(x, y + 1, w, h - 1, color, alpha * 0.45f);
-    rectOutline(x, y, w, h, palette::WithAlpha(palette::ArchiveText, 0.22f * alpha));
+    rect(x + 1, y + 2, w, h, palette::WithAlpha(BLACK, 0.4f * alpha));
+    rect(x, y + 1, w, h - 1, palette::WithAlpha(palette::ArchiveGraphite, 0.95f * alpha));
+    rect(x + 1, y, w - 2, 4, palette::WithAlpha(color, 0.85f * alpha));
+    drawEdgeHighlight(x, y + 1, w, h - 1, color, alpha * 0.5f);
+    rectOutline(x, y, w, h, palette::WithAlpha(palette::ArchiveText, 0.28f * alpha));
 
-    for (int vent = 0; vent < 4; ++vent) {
-        rect(x + 2, y + 4 + vent * 2, w - 4, 1, palette::WithAlpha(palette::ArchiveDark, 0.45f * alpha));
-    }
-    for (int blade = 0; blade < 3; ++blade) {
-        rect(x + 2, y + 3 + blade * 3, w - 5, 1,
-             palette::WithAlpha(palette::ArchiveText, 0.15f * alpha));
+    // Industrial cooling fins
+    for (int fin = 0; fin < 5; ++fin) {
+        rect(x + 3, y + 6 + fin * 2, w - 6, 1, palette::WithAlpha(palette::ArchiveDark, 0.6f * alpha));
     }
 
-    const int barH = px::snap(heat * (h - 4));
+    const int barH = px::snap(heat * (h - 6));
     if (barH > 0) {
-        drawGradientDither({static_cast<float>(x + 2), static_cast<float>(y + h - 2 - barH),
-                            static_cast<float>(w - 4), static_cast<float>(barH)},
-                           palette::AlertRed, palette::AlertRedDim, 0.55f,
-                           px::snap(time * 6.0f), alpha * motion::pulse(time, 1.5f));
-        rect(x - 1, y - 2 - px::snap(heat * 6.0f), w + 2, 1,
-             palette::WithAlpha(palette::AlertRed, 0.16f * heat * alpha));
+        // Compute heat signature
+        drawGradientDither({static_cast<float>(x + 3), static_cast<float>(y + h - 2 - barH),
+                            static_cast<float>(w - 6), static_cast<float>(barH)},
+                           palette::AlertRed, palette::AlertRedDim, 0.65f,
+                           px::snap(time * 12.0f), alpha * motion::pulse(time, 2.0f));
+        // Heat distortion
+        for (int i = 0; i < 2; i++) {
+            const float heatRise = motion::loop(time * 0.8f + i * 0.5f, 1.0f);
+            rect(x + 4 + i * (w / 2), y - 4 - px::snap(heatRise * 12.0f), 2, 4,
+                 palette::WithAlpha(palette::AlertRed, (1.0f - heatRise) * 0.4f * heat * alpha));
+        }
     }
 
+    // Synchronized status LEDs
     for (int led = 0; led < 3; ++led) {
-        const float ledOn = motion::pulse(time + x + led * 0.7f, 2.2f);
-        rect(x + 3 + led * 4, y + h - 4, 2, 2,
-             palette::WithAlpha(led == 0 ? palette::TerminalGreen : palette::ComputeGreen,
-                                ledOn * alpha));
+        const float ledOn = motion::pulse(time + led * 0.45f, 1.8f);
+        rect(x + 4 + led * 3, y + 2, 2, 2,
+             palette::WithAlpha(palette::TerminalGreen, ledOn * alpha));
     }
-    const float cablePulse = motion::pulse(time + x, 2.2f);
-    DrawLine(x + w / 2, y + h, x + w / 2 + (cablePulse > 0.5f ? 3 : -3), y + h + 5,
-             palette::WithAlpha(palette::ComputeGreenDim, 0.35f * alpha));
 }
 
 void drawCloudNode(Vector2 pos, int size, Color color, float time, float alpha) {
@@ -442,24 +494,27 @@ void drawChatWindow(Rectangle bounds, const char* prompt, int charsVisible, floa
     const int w = px::snap(bounds.width);
     const int h = px::snap(bounds.height);
 
-    drawPixelBloom({bounds.x + bounds.width * 0.5f, bounds.y + bounds.height * 0.42f},
-                   px::snap(bounds.width * 0.42f), palette::TerminalWhite, alpha * 0.28f);
-    drawAtmosphericGlow(bounds, palette::TerminalWhite, 0.4f, alpha * 0.35f);
+    // Terminal Divinity: extreme restraint, immaculate spacing, machine authority
+    drawPixelBloom({bounds.x + bounds.width * 0.5f, bounds.y + bounds.height * 0.45f},
+                   px::snap(bounds.width * 0.5f), palette::TerminalWhite, alpha * 0.35f);
+    drawAtmosphericGlow(bounds, palette::TerminalWhite, 0.6f, alpha * 0.45f);
 
-    rect(x + 3, y + 3, w, h, palette::WithAlpha(BLACK, 0.32f * alpha));
-    rect(x, y, w, h, palette::WithAlpha(palette::ArchiveGraphite, 0.97f * alpha));
-    drawEdgeHighlight(x, y, w, h, palette::TerminalWhite, alpha * 0.35f);
-    rectOutline(x, y, w, h, palette::WithAlpha(palette::TerminalWhite, 0.58f * alpha));
+    rect(x + 8, y + 8, w, h, palette::WithAlpha(BLACK, 0.5f * alpha));
+    rect(x, y, w, h, palette::WithAlpha(palette::ArchiveDark, 0.99f * alpha));
+    drawEdgeHighlight(x, y, w, h, palette::TerminalWhite, alpha * 0.7f);
+    rectOutline(x, y, w, h, palette::WithAlpha(palette::TerminalWhite, 0.85f * alpha));
 
-    rect(x, y, w, 12, palette::WithAlpha(palette::ResearchBlueDim, 0.92f * alpha));
-    drawEdgeHighlight(x, y, w, 12, palette::ResearchBlue, alpha * 0.5f);
-    rect(x, y + 12, w, 1, palette::WithAlpha(palette::ArchiveText, 0.18f * alpha));
+    // Immaculate header
+    rect(x, y, w, 18, palette::WithAlpha(palette::ArchiveGraphite, 0.95f * alpha));
+    rect(x, y + 18, w, 1, palette::WithAlpha(palette::TerminalWhite, 0.35f * alpha));
+    DrawText("TERMINAL_INTERFACE // WORLD_CHANGE_SIGNAL", x + 12, y + 6, 4,
+             palette::WithAlpha(palette::TerminalWhite, 0.9f * alpha));
 
-    DrawRectangle(x + 5, y + 4, 2, 2, palette::WithAlpha(palette::AlertRed, alpha));
-    DrawRectangle(x + 10, y + 4, 2, 2, palette::WithAlpha(palette::AlertYellow, alpha));
-    DrawRectangle(x + 15, y + 4, 2, 2, palette::WithAlpha(palette::TerminalGreen, alpha));
-    DrawText("CHATGPT // PUBLIC INTERFACE", x + 22, y + 3, 4,
-             palette::WithAlpha(palette::TerminalWhite, 0.75f * alpha));
+    // Spacing for authority
+    const int promptY = y + 32;
+    const int promptH = 32;
+    rect(x + 12, promptY, w - 24, promptH, palette::WithAlpha(palette::ArchiveDark, 0.85f * alpha));
+    rectOutline(x + 12, promptY, w - 24, promptH, palette::WithAlpha(palette::TerminalWhite, 0.25f * alpha));
 
     char buf[128] = {};
     if (prompt && charsVisible > 0) {
@@ -468,24 +523,21 @@ void drawChatWindow(Rectangle bounds, const char* prompt, int charsVisible, floa
         std::snprintf(buf, sizeof(buf), "> ");
     }
     if (cursorBlink > 0.5f) std::strcat(buf, "_");
+    DrawText(buf, x + 24, promptY + 12, 6, palette::WithAlpha(palette::TerminalWhite, alpha));
 
-    const int promptY = y + 20;
-    const int promptH = h - 36;
-    rect(x + 5, promptY, w - 10, promptH, palette::WithAlpha(palette::ArchiveDark, 0.68f * alpha));
-    drawGradientDither({static_cast<float>(x + 5), static_cast<float>(promptY),
-                        static_cast<float>(w - 10), static_cast<float>(promptH)},
-                       palette::TerminalWhiteDim, palette::ArchiveDark, 0.06f,
-                       px::snap(cursorBlink * 3.0f), alpha);
-    DrawText(buf, x + 9, promptY + 8, 6, palette::WithAlpha(palette::TerminalWhite, alpha));
-
-    for (int i = 0; i < 5; ++i) {
-        const int yy = y + h - 28 + i * 5;
-        const int lineW = w - 22 - (i % 3) * 16;
-        rect(x + 10, yy, lineW, 1,
-             palette::WithAlpha(palette::TerminalGreen, (0.14f + motion::pulse(cursorBlink + i, 1.0f) * 0.08f) * alpha));
+    // Token energy lines
+    for (int i = 0; i < 6; ++i) {
+        const int yy = y + h - 48 + i * 10;
+        const float activeLine = motion::pulse(cursorBlink + i * 0.3f, 1.5f);
+        rect(x + 24, yy, w - 48 - (i % 2) * 32, 2,
+             palette::WithAlpha(palette::TerminalGreen, (0.15f + activeLine * 0.15f) * alpha));
+        if (activeLine > 0.8f) {
+            // Signal flare
+            drawPixelBloom({(float)x + 24 + (w - 48 - (i % 2) * 32), (float)yy + 1}, 8, palette::TerminalGreen, alpha * 0.4f);
+        }
     }
-    drawMachineLabel(x + w - 52, y + h - 10, "TOKENS", palette::TerminalGreen, alpha * 0.65f);
-    drawDitherRect(bounds, palette::TerminalWhite, 0.06f, px::snap(cursorBlink * 4.0f), alpha);
+    
+    drawMachineLabel(x + w - 64, y + 6, "DIVINE_V1", palette::TerminalWhite, alpha * 0.85f);
 }
 
 void drawTokenStream(Rectangle bounds, float activation, Color accent, float time, float alpha) {
@@ -565,39 +617,44 @@ void drawShockwave(Vector2 center, float radius, Color color, float alpha) {
 void drawDataCenterRack(Vector2 pos, int w, int h, float time, float alpha) {
     const int x = px::snap(pos.x - w / 2.0f);
     const int y = px::snap(pos.y - h / 2.0f);
-    drawPixelBloom(pos, std::max(w, h) / 2 + 4, palette::ComputeGreen, alpha * 0.32f);
-    rect(x + 4, y + 4, w, h, palette::WithAlpha(BLACK, 0.28f * alpha));
-    rect(x, y, w, h, palette::WithAlpha(palette::ArchiveGraphite, 0.96f * alpha));
-    drawEdgeHighlight(x, y, w, h, palette::ComputeGreen, alpha * 0.5f);
-    rectOutline(x, y, w, h, palette::WithAlpha(palette::ComputeGreenDim, alpha));
-    rect(x + 2, y + 2, w - 4, 4, palette::WithAlpha(palette::ComputeGreenDim, 0.6f * alpha));
+    drawPixelBloom(pos, std::max(w, h) / 2 + 12, palette::ComputeGreen, alpha * 0.35f);
+    drawAtmosphericGlow({pos.x - w / 2 - 8, pos.y - h / 2 - 8, (float)w + 16, (float)h + 16}, palette::ComputeGreen, 0.3f, alpha * 0.4f);
 
-    for (int row = 0; row < 6; ++row) {
-        const int yy = y + 10 + row * ((h - 14) / 6);
-        rect(x + 4, yy, w - 8, 5, palette::WithAlpha(palette::ArchiveDark, 0.92f * alpha));
-        for (int col = 0; col < 10; ++col) {
-            const float led = motion::pulse(time + row + col * 0.29f, 1.7f);
-            rect(x + 7 + col * ((w - 14) / 10), yy + 1, 2, 2,
-                 palette::WithAlpha(palette::ComputeGreen, alpha * led * 0.7f));
-        }
-        rect(x + 4, yy + 6, w - 8, 1, palette::WithAlpha(palette::ArchiveMuted, 0.16f * alpha));
-        if (row % 2 == 0) {
-            drawSyncWave(x + 6, yy + 2, w - 12, time + row * 0.4f, palette::TerminalGreen, alpha * 0.8f);
+    rect(x + 6, y + 6, w, h, palette::WithAlpha(BLACK, 0.45f * alpha)); // Heavy monolith shadow
+    rect(x, y, w, h, palette::WithAlpha(palette::ArchiveGraphite, 0.98f * alpha));
+    drawEdgeHighlight(x, y, w, h, palette::ComputeGreen, alpha * 0.6f);
+    rectOutline(x, y, w, h, palette::WithAlpha(palette::ComputeGreenDim, 0.85f * alpha));
+
+    // Cooling stacks / Server canyons
+    for (int stack = 0; stack < 2; stack++) {
+        const int sx = x + 6 + stack * (w / 2 - 2);
+        rect(sx, y + 4, w / 2 - 10, h - 8, palette::WithAlpha(palette::ArchiveDark, 0.95f * alpha));
+        for (int blade = 0; blade < 8; ++blade) {
+            const int by = y + 10 + blade * ((h - 24) / 8);
+            rect(sx + 4, by, w / 2 - 18, 4, palette::WithAlpha(palette::ArchiveGraphite, 0.85f * alpha));
+            // Machine life - server LEDs
+            for (int led = 0; led < 4; led++) {
+                const float blink = motion::pulse(time + blade + led * 0.33f, 2.5f);
+                rect(sx + 8 + led * 4, by + 1, 2, 2, palette::WithAlpha(palette::ComputeGreen, alpha * blink));
+            }
         }
     }
 
-    for (int cable = 0; cable < 6; ++cable) {
-        const int cx = x + 10 + cable * ((w - 20) / 5);
-        const int sag = (cable % 2) ? 6 : 10;
-        DrawLine(cx, y + h - 1, cx + (cable % 2 ? 6 : -6), y + h + sag,
-                 palette::WithAlpha(palette::ComputeGreenDim, 0.42f * alpha));
-        DrawLine(cx + 1, y + h + sag - 2, cx + 3, y + h + sag,
-                 palette::WithAlpha(palette::ComputeGreen, 0.25f * alpha));
+    // Industrial conduits & Infrastructure veins
+    for (int conduit = 0; conduit < 4; conduit++) {
+        const int cx = x + 12 + conduit * (w / 4);
+        const float flow = motion::loop(time * 0.6f + conduit * 0.25f, 1.0f);
+        rect(cx, y + h, 2, 16, palette::WithAlpha(palette::ComputeGreenDim, 0.4f * alpha));
+        rect(cx - 1, y + h + px::snap(flow * 12), 4, 3, palette::WithAlpha(palette::TerminalGreen, alpha));
     }
 
-    const float shimmer = motion::pulse(time, 2.5f);
-    rect(x + 3, y - 2 - px::snap(shimmer * 2.0f), w - 6, 1,
-         palette::WithAlpha(palette::AlertRed, 0.12f * shimmer * alpha));
+    // Thermal bars (Heat towers)
+    for (int tower = 0; tower < 3; tower++) {
+        const float heat = 0.4f + 0.6f * motion::pulse(time + tower, 1.2f);
+        const int th = px::snap(heat * 24.0f);
+        rect(x + w + 4, y + 10 + tower * 30, 4, 24, palette::WithAlpha(palette::ArchiveDark, 0.8f * alpha));
+        rect(x + w + 4, y + 10 + tower * 30 + (24 - th), 4, th, palette::WithAlpha(palette::AlertRed, alpha * 0.7f));
+    }
 }
 
 void drawDoctrineCard(Vector2 pos, const char* label, Color accent, float alpha) {

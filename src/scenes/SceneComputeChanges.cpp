@@ -8,15 +8,19 @@
 
 SceneComputeChanges::SceneComputeChanges()
     : openAI_({layout::CX, 170}, 12, palette::InstOpenAI, "OPENAI", NodeImportance::Major)
-    , timeline_(layout::makeTimeline()) {}
+    , timeline_(layout::makeTimeline()) {
+    openAI_.setEvolution(icon::OpenAIEvolution::Compute);
+}
 
 void SceneComputeChanges::onEnter(StoryState& story, CompositionGuard& guard) {
     Scene::onEnter(story, guard);
     beats_.clear();
-    beats_.beat("gpu_rise", 1.0f);
-    beats_.beat("gpu_multiply", 3.0f);
-    beats_.beat("power_thicken", 6.0f);
-    beats_.beat("node_pull", 7.5f);
+    beats_.beat("gpu_rise", 0.8f);
+    beats_.beat("heat_spike", 2.2f);
+    beats_.beat("gpu_multiply", 3.5f);
+    beats_.beat("power_thicken", 5.0f);
+    beats_.beat("node_pressure", 6.8f);
+    beats_.beat("node_pull", 8.2f);
     beats_.reset();
     nodePullY_ = 0.0f;
 
@@ -53,7 +57,7 @@ void SceneComputeChanges::update(float dt, float sceneTime, CameraRig& /*camera*
 
 void SceneComputeChanges::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                                const StoryState& story) {
-    civ::drawBackdrop(sceneTime, alpha, 4);
+    civ::drawBackdrop(sceneTime, alpha, 4, palette::ComputeGreen);
     civ::drawSignalRain(28, layout::CENTER_Y + 10, 214, layout::CENTER_H - 20, 34,
                         palette::ComputeGreen, sceneTime, alpha);
     civ::drawCenterReticle(sceneTime, palette::ComputeGreen, alpha);

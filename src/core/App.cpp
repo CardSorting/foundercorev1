@@ -1,6 +1,7 @@
 #include "core/App.hpp"
 #include "render/Palette.hpp"
 #include "core/NarrationBeats.hpp"
+#include "systems/MachineLife.hpp"
 
 #include "scenes/SceneColdOpen.hpp"
 #include "scenes/SceneRewind.hpp"
@@ -50,6 +51,7 @@ void App::handleInput() {
         TakeScreenshot(path);
     }
     if (IsKeyPressed(KEY_R)) director_.restart();
+    if (IsKeyPressed(KEY_P)) director_.togglePaused();
     if (IsKeyPressed(KEY_RIGHT)) director_.goToScene(director_.currentIndex() + 1);
     if (IsKeyPressed(KEY_LEFT)) director_.goToScene(director_.currentIndex() - 1);
     if (IsKeyPressed(KEY_ZERO)) director_.goToScene(0);
@@ -69,7 +71,7 @@ void App::drawHud() {
     DrawText(TextFormat("Scene %d/%d  |  %.1fx", director_.currentIndex() + 1,
                         director_.sceneCount(), director_.tempo().speed()),
              12, 10, 12, palette::WithAlpha(palette::ArchiveMuted, 0.75f));
-    DrawText("[Space] export  [S] shot  [R] restart  [0-9] jump  +/- tempo",
+    DrawText("[Space] export  [S] shot  [R] restart  [P] pause  [0-9] jump  +/- tempo",
              12, config_.height - 24, 10, palette::WithAlpha(palette::ArchiveMuted, 0.55f));
     if (exporter_.enabled()) {
         DrawText(TextFormat("EXPORT %d", exporter_.frameIndex()),
@@ -129,6 +131,8 @@ void App::run() {
     while (!WindowShouldClose()) {
         const float dt = GetFrameTime();
         runTime_ += dt;
+        life::tick(dt);
+        life::setMicroDetailActive(director_.isPaused());
 
         handleInput();
         director_.update(dt);

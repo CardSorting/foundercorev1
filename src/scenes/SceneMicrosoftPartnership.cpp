@@ -10,7 +10,9 @@ SceneMicrosoftPartnership::SceneMicrosoftPartnership()
     : microsoft_({layout::CX, 132}, 15, palette::InstMicrosoft, "MSFT", NodeImportance::Institution)
     , openAI_({layout::CX, 304}, 13, palette::InstOpenAI, "OPENAI", NodeImportance::Major)
     , pipeline_({layout::CX, 150}, {layout::CX, 286}, palette::CloudViolet, EdgeKind::Partnership)
-    , timeline_(layout::makeTimeline()) {}
+    , timeline_(layout::makeTimeline()) {
+    openAI_.setEvolution(icon::OpenAIEvolution::Compute);
+}
 
 void SceneMicrosoftPartnership::onEnter(StoryState& story, CompositionGuard& guard) {
     Scene::onEnter(story, guard);
@@ -41,7 +43,7 @@ void SceneMicrosoftPartnership::update(float dt, float sceneTime, CameraRig& /*c
 
 void SceneMicrosoftPartnership::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                                      const StoryState& story) {
-    civ::drawBackdrop(sceneTime, alpha, 3);
+    civ::drawBackdrop(sceneTime, alpha, 3, palette::CloudViolet);
     civ::drawCenterReticle(sceneTime, palette::CloudViolet, alpha);
     civ::drawImpactFlash(sceneTime, 1.5f, palette::CloudViolet, alpha);
 

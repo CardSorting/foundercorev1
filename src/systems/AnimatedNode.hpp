@@ -1,6 +1,7 @@
 #pragma once
 
 #include "raylib.h"
+#include "systems/PrimitiveIcon.hpp"
 #include <string>
 
 enum class NodeImportance { Minor, Standard, Major, Institution };
@@ -19,6 +20,7 @@ public:
     void setAlpha(float a) { alpha_ = a; }
     void setDrawProgress(float p) { drawProgress_ = p; }
     void setPulseSpeed(float s) { pulseSpeed_ = s; }
+    void setEvolution(icon::OpenAIEvolution e) { evolution_ = e; }
 
     Vector2 position() const { return pos_; }
     float radius() const { return radius_; }
@@ -35,6 +37,7 @@ private:
     Color color_ = WHITE;
     std::string label_;
     NodeImportance importance_ = NodeImportance::Standard;
+    icon::OpenAIEvolution evolution_ = icon::OpenAIEvolution::Research;
     float pulseSpeed_ = 0.8f;
     float alpha_ = 1.0f;
     float drawProgress_ = 1.0f;

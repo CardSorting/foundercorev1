@@ -33,11 +33,11 @@ void SceneRewind::update(float dt, float sceneTime, CameraRig& camera,
     timeline_.setActiveYear(rewind > 0.72f ? 2015 : 2022);
     timeline_.update(dt, sceneTime);
 }
-
 void SceneRewind::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                        const StoryState& story) {
-    civ::drawBackdrop(sceneTime, alpha, 1);
+    civ::drawBackdrop(sceneTime, alpha, 1, palette::CapitalGold);
     civ::drawEditorialFrame({"2022-2015", "REWIND", "THE PRESENT HAS A PAST.",
+...
                              "TIMELINE ENGINE", "SCRUB BACKWARD", "DENSITY COLLAPSE",
                              palette::CapitalGold, 1, 1},
                             story, sceneTime, alpha);
@@ -51,6 +51,7 @@ void SceneRewind::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
     }
 
     civ::drawRewindSpine(sceneTime, alpha);
+    icon::drawCRTRollback(sceneTime, scrub, alpha);
 
     const Rectangle ghost = {48, 112, 174, 66};
     icon::drawChatWindow(ghost, "What changed tech?", 18,

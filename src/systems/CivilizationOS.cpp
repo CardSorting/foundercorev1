@@ -163,7 +163,7 @@ float impactAfter(float sceneTime, float trigger, float duration) {
     return 1.0f - motion::smoothstep(trigger, trigger + duration, sceneTime);
 }
 
-void drawBackdrop(float sceneTime, float alpha, int density) {
+void drawBackdrop(float sceneTime, float alpha, int density, Color accent) {
     DrawRectangle(0, 0, px::VW, px::VH, palette::WithAlpha(palette::ArchiveDark, alpha));
 
     const int step = std::max(8, 20 - density * 3);
@@ -206,6 +206,8 @@ void drawBackdrop(float sceneTime, float alpha, int density) {
                    sceneTime + i, alpha * 0.35f);
     }
 
+    life::drawAmbient(life::ambientTime(), alpha, density);
+    life::drawPremonition(life::ambientTime(), alpha, accent);
     drawZoneRails(alpha);
 }
 
@@ -214,18 +216,39 @@ void drawEditorialFrame(const EditorialCue& cue, const StoryState& story,
     drawEditorialStrike(cue, sceneTime, alpha);
     drawPayoffMeter(sceneTime, cue.density, cue.accent, alpha);
     drawFooterSystem(cue, story, sceneTime, alpha);
+    life::drawContextDiagnostics(life::ambientTime(), life::microDetailActive(),
+                                 cue.accent, alpha);
+    if (life::microDetailActive()) {
+        DrawText("PAUSED // MICRO DETAIL ACTIVE", 12, layout::TOP_H + 2, 4,
+                 palette::WithAlpha(cue.accent, 0.55f * alpha));
+    }
 }
 
 void drawCenterReticle(float sceneTime, Color accent, float alpha) {
-    const int pulse = px::snap(payoffPulse(sceneTime, 1.25f) * 5.0f);
-    DrawRectangle(layout::CENTER_BAND_L, layout::FOCAL_Y, 32 + pulse, 1,
-                  palette::WithAlpha(accent, 0.22f * alpha));
-    DrawRectangle(layout::CENTER_BAND_R - 32 - pulse, layout::FOCAL_Y, 32 + pulse, 1,
-                  palette::WithAlpha(accent, 0.22f * alpha));
-    DrawRectangle(layout::CX, layout::CENTER_TOP, 1, 26 + pulse,
-                  palette::WithAlpha(accent, 0.16f * alpha));
-    DrawRectangle(layout::CX, layout::CENTER_BOTTOM - 26 - pulse, 1, 26 + pulse,
-                  palette::WithAlpha(accent, 0.16f * alpha));
+    const int pulse = px::snap(payoffPulse(sceneTime, 1.25f) * 6.0f);
+    const int x = layout::CX;
+    const int y = layout::FOCAL_Y;
+
+    // Sacred Pillar - Vertical Gravity
+    DrawRectangle(x - 1, layout::CENTER_TOP, 2, layout::CENTER_H, palette::WithAlpha(accent, 0.12f * alpha));
+    
+    // Horizontal Crosshairs
+    DrawRectangle(layout::CENTER_BAND_L, y, 40 + pulse, 1,
+                  palette::WithAlpha(accent, 0.28f * alpha));
+    DrawRectangle(layout::CENTER_BAND_R - 40 - pulse, y, 40 + pulse, 1,
+                  palette::WithAlpha(accent, 0.28f * alpha));
+
+    // Vertical Accents
+    DrawRectangle(x, layout::CENTER_TOP, 1, 32 + pulse,
+                  palette::WithAlpha(accent, 0.24f * alpha));
+    DrawRectangle(x, layout::CENTER_BOTTOM - 32 - pulse, 1, 32 + pulse,
+                  palette::WithAlpha(accent, 0.24f * alpha));
+
+    // Gravitational Core
+    DrawCircleLines(x, y, 12 + pulse / 2, palette::WithAlpha(accent, 0.35f * alpha));
+    if (pulse > 4) {
+        DrawCircle(x, y, 2, palette::WithAlpha(palette::SignalWhite, alpha));
+    }
 }
 
 void drawSignalRain(int x, int y, int w, int h, int count, Color color,

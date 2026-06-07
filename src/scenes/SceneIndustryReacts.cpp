@@ -65,7 +65,7 @@ void SceneIndustryReacts::update(float dt, float sceneTime, CameraRig& /*camera*
 
 void SceneIndustryReacts::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                                const StoryState& story) {
-    civ::drawBackdrop(sceneTime, alpha, 5);
+    civ::drawBackdrop(sceneTime, alpha, 5, palette::AlertRed);
     civ::drawSignalRain(18, layout::CENTER_Y + 8, 234, layout::CENTER_H - 16, 46,
                         palette::AlertRed, sceneTime, alpha * story.tensionLevel);
     civ::drawCenterReticle(sceneTime, palette::AlertRed, alpha);

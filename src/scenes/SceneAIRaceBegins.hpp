@@ -15,7 +15,7 @@ public:
                 StoryState& story, CompositionGuard& guard) override;
     void draw(float sceneTime, float alpha, CameraRig& camera,
               const StoryState& story) override;
-    float duration() const override { return 9.0f; }
+    float duration() const override { return 11.0f; }
     const char* title() const override { return "The AI Race Begins"; }
     const char* placard() const override { return "THE AI RACE BEGINS"; }
     int sceneIndex() const override { return 9; }

@@ -10,7 +10,9 @@
 
 SceneOpenAIAppears::SceneOpenAIAppears()
     : openAI_({layout::CX, layout::FOCAL_Y}, 12, palette::InstOpenAI, "OPENAI", NodeImportance::Major)
-    , timeline_(layout::makeTimeline()) {}
+    , timeline_(layout::makeTimeline()) {
+    openAI_.setEvolution(icon::OpenAIEvolution::Research);
+}
 
 void SceneOpenAIAppears::onEnter(StoryState& story, CompositionGuard& guard) {
     Scene::onEnter(story, guard);
@@ -49,7 +51,7 @@ void SceneOpenAIAppears::update(float dt, float sceneTime, CameraRig& /*camera*/
 
 void SceneOpenAIAppears::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                               const StoryState& story) {
-    civ::drawBackdrop(sceneTime, alpha, 3);
+    civ::drawBackdrop(sceneTime, alpha, 3, palette::InstOpenAI);
     civ::drawCenterReticle(sceneTime, palette::InstOpenAI, alpha);
     for (const auto& t : towers_) {
         icon::drawInstitutionTowerEx(t.base, t.width, t.height, t.body, t.accent, t.name,

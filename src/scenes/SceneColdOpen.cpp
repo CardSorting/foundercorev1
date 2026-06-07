@@ -56,7 +56,16 @@ void SceneColdOpen::update(float dt, float sceneTime, CameraRig& camera,
 
 void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                          const StoryState& story) {
-    civ::drawBackdrop(sceneTime, alpha, 5);
+    civ::drawBackdrop(sceneTime, alpha, 5, palette::AlertRed);
+    
+    // PREMONITION: Startup node ghosts
+    if (sceneTime < 1.2f) {
+        for (int i = 0; i < 8; i++) {
+            const float a = 0.05f * alpha * motion::pulse(sceneTime + i, 1.0f);
+            DrawCircleLines(px::snap(100 + i * 20), px::snap(200 + (i % 3) * 10), 4, palette::WithAlpha(palette::InstOpenAI, a));
+        }
+    }
+
     civ::drawSignalRain(18, layout::CENTER_Y + 6, 234, layout::CENTER_H - 18, 28,
                         palette::AlertRed, sceneTime, alpha);
     civ::drawCenterReticle(sceneTime, palette::AlertRed, alpha);
@@ -79,13 +88,13 @@ void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                              16, 10, flash, alpha * towerT);
     }
 
-    const Rectangle terminal = {32, 110, 206, 106};
+    const Rectangle terminal = {24, 98, 222, 118};
     icon::drawChatWindow(terminal, "What changed tech?", 18,
                          motion::pulse(sceneTime, 1.5f), alpha);
     icon::drawTokenStream(terminal, motion::smoothstep(0.5f, 2.2f, sceneTime),
-                          palette::ArchiveText, sceneTime, alpha * 0.72f);
+                          palette::TerminalWhite, sceneTime, alpha * 0.82f);
     DrawText("PUBLIC AI", layout::CX - 22, 228, 6,
-             palette::WithAlpha(palette::ArchiveText, alpha * motion::smoothstep(0.6f, 1.1f, sceneTime)));
+             palette::WithAlpha(palette::TerminalWhite, alpha * motion::smoothstep(0.6f, 1.1f, sceneTime)));
     icon::drawMachineLabel(38, 222, "INTERFACE BREACH", palette::AlertRed,
                            alpha * motion::smoothstep(0.8f, 1.5f, sceneTime));
     civ::drawAdoptionCounter(52, 240, 166, story.adoptionLevel, palette::ArchiveText,

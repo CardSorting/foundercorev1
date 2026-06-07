@@ -30,6 +30,8 @@ public:
     float sceneTime() const { return sceneTime_; }
     float totalTime() const { return totalTime_; }
     bool isFinished() const { return finished_; }
+    bool isPaused() const { return paused_; }
+    void togglePaused() { paused_ = !paused_; }
     CameraRig& camera() { return camera_; }
 
 private:
@@ -47,6 +49,7 @@ private:
     bool finished_ = false;
     bool started_ = false;
     bool attractLoop_ = true;
+    bool paused_ = false;
 
     bool transitioning_ = false;
     int transitionFrom_ = 0;

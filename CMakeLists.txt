@@ -26,6 +26,7 @@ set(SOURCES
     src/systems/Timeline.cpp
     src/systems/Placard.cpp
     src/systems/CivilizationOS.cpp
+    src/systems/MachineLife.cpp
     src/scenes/SceneColdOpen.cpp
     src/scenes/SceneRewind.cpp
     src/scenes/SceneBeforeAIRace.cpp

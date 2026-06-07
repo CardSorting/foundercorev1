@@ -9,7 +9,9 @@
 
 SceneTheMission::SceneTheMission()
     : openAI_({layout::CX, layout::FOCAL_Y}, 11, palette::InstOpenAI, "OPENAI", NodeImportance::Major)
-    , timeline_(layout::makeTimeline()) {}
+    , timeline_(layout::makeTimeline()) {
+    openAI_.setEvolution(icon::OpenAIEvolution::Research);
+}
 
 void SceneTheMission::onEnter(StoryState& story, CompositionGuard& guard) {
     Scene::onEnter(story, guard);
@@ -50,7 +52,7 @@ void SceneTheMission::update(float dt, float sceneTime, CameraRig& /*camera*/,
 
 void SceneTheMission::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                            const StoryState& story) {
-    civ::drawBackdrop(sceneTime, alpha, 2);
+    civ::drawBackdrop(sceneTime, alpha, 2, palette::ResearchBlue);
     civ::drawCenterReticle(sceneTime, palette::ResearchBlue, alpha * 0.75f);
 
     for (auto& e : edges_) { e.setAlpha(alpha * 0.7f); e.draw(sceneTime); }

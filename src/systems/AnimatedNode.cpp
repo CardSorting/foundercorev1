@@ -13,7 +13,7 @@ bool labelIs(const std::string& label, const char* value) {
 }
 
 void drawPixelNodeBody(Vector2 pos, int r, Color color, const std::string& label,
-                       NodeImportance importance, float time, float alpha) {
+                       NodeImportance importance, float time, float alpha, icon::OpenAIEvolution evolution) {
     const int x = px::snap(pos.x);
     const int y = px::snap(pos.y);
     const bool openai = labelIs(label, "OPENAI");
@@ -28,16 +28,7 @@ void drawPixelNodeBody(Vector2 pos, int r, Color color, const std::string& label
     const Color dim = palette::WithAlpha(palette::Lerp(color, palette::ArchiveDark, 0.38f), 0.78f * alpha);
 
     if (openai) {
-        DrawCircle(x, y, r, dim);
-        DrawCircleLines(x, y, r + 2, palette::WithAlpha(color, 0.58f * alpha));
-        for (int i = 0; i < 6; ++i) {
-            const float a = time * 0.22f + i * 1.0471976f;
-            const int ax = x + px::snap(std::cos(a) * (r + 4));
-            const int ay = y + px::snap(std::sin(a) * (r + 4));
-            DrawRectangle(ax - 1, ay - 1, 3, 3, palette::WithAlpha(color, (0.45f + pulse * 0.28f) * alpha));
-            DrawLine(x, y, ax, ay, palette::WithAlpha(color, 0.16f * alpha));
-        }
-        DrawRectangle(x - 2, y - 2, 5, 5, palette::WithAlpha(palette::ArchiveText, 0.72f * alpha));
+        icon::drawOpenAINode(pos, r * 2.0f, evolution, time, alpha);
         return;
     }
 
@@ -111,7 +102,7 @@ void AnimatedNode::draw(float time) const {
     const float breathe = motion::breathe(time, pulseSpeed_);
     const int r = px::snap(radius_ * breathe * drawProgress_);
 
-    drawPixelNodeBody(pos_, r, color_, label_, importance_, time, alpha_ * drawProgress_);
+    drawPixelNodeBody(pos_, r, color_, label_, importance_, time, alpha_ * drawProgress_, evolution_);
 
     drawNameplate();
 }

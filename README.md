@@ -27,6 +27,7 @@ cmake --build build
 | `Space` | Toggle PNG export |
 | `S` | Screenshot |
 | `R` | Restart |
+| `P` | Pause (reveals micro detail layer) |
 | `+` / `-` | Tempo up/down |
 | `←` / `→` | Prev / next scene |
 
@@ -85,16 +86,21 @@ Scenes compose through that layer instead of drawing independent chrome.
 
 ## Divine Pixel Pass
 
-The sprite layer now favors authored editorial silhouettes over plain primitives:
+The sprite layer favors authored editorial silhouettes over plain primitives:
 
-- Identity-aware institutional towers for Google, Microsoft, Meta, Amazon,
-  NVIDIA, and OpenAI-style research systems
-- Symbolic founder bust icons with posture variants and constellation labels
-- Heavier GPU rack sprites with server blades, heat shimmer, LEDs, and cables
-- ChatGPT terminal treatment with token streams, sacred-interface framing, and
-  terminal diagnostics
-- Selective dither bands, pixel blooms, micrographs, machine labels, and
-  segmented conduits for controlled machine-life detail
+- **Identity-aware institutional towers** — Google (colorful data routing), Microsoft
+  (modular cloud architecture), Meta (social-node lattice), Amazon (warehouse bands),
+  NVIDIA (GPU rack megastructure with green energy veins), OpenAI (research node → nexus)
+- **OpenAI evolution phases** — Research → Compute → ChatGPT → Nexus via `drawOpenAINode`
+- **Symbolic founder bust icons** — posture variants per founder, constellation labels
+- **Industrial GPU racks** — server blades, heat shimmer, sync waves, cable systems, LEDs
+- **Sacred ChatGPT terminal** — terminal-white interface, token streams, phosphor glow
+- **Editorial dithering** — gradient dither, atmospheric glow, edge highlights, pixel bloom
+- **MachineLife layer** — continuous packet traffic, scanline drift, diagnostic flicker,
+  infrastructure breath; full micro detail when paused (`P`)
+- **CRT phosphor overlay** — modulated scanlines, drift beam, platform-safe vignette
+
+Press `P` during playback to pause the timeline while machine-life systems keep the frame awake.
 
 ## Visual Language
 
@@ -118,7 +124,7 @@ src/core/       BeatTimeline, VisualEvent, StoryState, TempoController,
                 CompositionGuard, TransitionEffect, SceneDirector
 src/render/     PixelCanvas (270×480), Palette, CameraRig, CRTOverlay
 src/systems/    PrimitiveIcon, AnimatedNode, AnimatedEdge, Timeline, Placard,
-                CivilizationOS
+                CivilizationOS, MachineLife
 src/scenes/     10 beat-driven scenes
 ```
 
@@ -132,8 +138,10 @@ src/scenes/     10 beat-driven scenes
 - **TransitionEffect** — rewind smash, timeline whip, data wipe, node zoom, alert interrupt, terminal boot
 - **CivilizationOS** — vertical editorial frame, payoff meter, context footer,
   signal texture, rewind spine, impact flashes
+- **MachineLife** — ambient packet traffic, scanline drift, LED rhythm, diagnostic
+  hex codes; intensifies on pause
 - **PrimitiveIcon** — authored pixel sprites for institutions, terminals,
-  founders, GPU racks, packet routes, dither, and pixel bloom
+  founders, GPU racks, OpenAI evolution phases, dither, and pixel bloom
 
 Narration script and beat timings: `src/core/NarrationBeats.hpp`
 

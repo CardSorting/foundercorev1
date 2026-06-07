@@ -8,9 +8,18 @@ namespace icon {
 void drawInstitutionTower(Vector2 base, int width, int height, Color body, Color accent,
                           float time, float labPulse, float alpha = 1.0f);
 
+enum class OpenAIEvolution {
+    Research,   // Phase 1: Small, clean, academic
+    Compute,    // Phase 2: Denser, infrastructural, GPU tendrils
+    ChatGPT,    // Phase 3: Bright, centralized, white terminal energy
+    Nexus       // Phase 4: Civilization-scale intelligence nexus
+};
+
+void drawOpenAINode(Vector2 pos, float size, OpenAIEvolution phase, float time, float alpha = 1.0f);
+
 void drawInstitutionTowerEx(Vector2 base, int width, int height, Color body, Color accent,
                             const char* identity, float time, float labPulse,
-                            float alpha = 1.0f);
+                            float alpha = 1.0f, OpenAIEvolution phase = OpenAIEvolution::Research);
 
 void drawFounderBust(Vector2 pos, Color color, float alpha = 1.0f);
 

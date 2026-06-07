@@ -45,8 +45,8 @@ void SceneDirector::beginTransition(int toIndex) {
 
 void SceneDirector::update(float dt) {
     if (!started_ || finished_) return;
-    const float scaledDt = tempo_.scaleDt(dt);
-    totalTime_ += scaledDt;
+    const float scaledDt = paused_ ? 0.0f : tempo_.scaleDt(dt);
+    totalTime_ += tempo_.scaleDt(dt);
     camera_.update(scaledDt);
 
     if (transitioning_) {

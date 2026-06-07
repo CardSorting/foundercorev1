@@ -35,7 +35,7 @@ void SceneBeforeAIRace::update(float dt, float sceneTime, CameraRig& /*camera*/,
 
 void SceneBeforeAIRace::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                              const StoryState& story) {
-    civ::drawBackdrop(sceneTime, alpha, 2);
+    civ::drawBackdrop(sceneTime, alpha, 2, palette::ArchiveMuted);
     icon::drawHorizonLine(layout::HORIZON_Y, palette::ArchiveMuted, 0.5f * alpha);
     civ::drawCenterReticle(sceneTime, palette::ResearchBlueDim, alpha * 0.7f);
 

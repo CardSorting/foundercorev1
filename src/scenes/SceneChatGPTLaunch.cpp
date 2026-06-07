@@ -8,15 +8,22 @@
 #include "core/Motion.hpp"
 #include <cstdlib>
 
-SceneChatGPTLaunch::SceneChatGPTLaunch() : timeline_(layout::makeTimeline()) {}
+SceneChatGPTLaunch::SceneChatGPTLaunch()
+    : openAI_({layout::CX, layout::FOCAL_Y - 40}, 14, palette::InstOpenAI, "OPENAI", NodeImportance::Major)
+    , timeline_(layout::makeTimeline()) {
+    openAI_.setEvolution(icon::OpenAIEvolution::ChatGPT);
+}
 
 void SceneChatGPTLaunch::onEnter(StoryState& story, CompositionGuard& guard) {
     Scene::onEnter(story, guard);
     beats_.clear();
     beats_.beat("prompt_type", 0.8f);
-    beats_.beat("response_burst", 3.0f);
-    beats_.beat("shockwave", 3.5f);
-    beats_.beat("user_rings", 6.0f);
+    beats_.beat("terminal_glow", 2.0f);
+    beats_.beat("response_burst", 3.2f);
+    beats_.beat("shockwave", 3.8f);
+    beats_.beat("adoption_spike", 5.2f);
+    beats_.beat("user_rings", 6.5f);
+    beats_.beat("global_burn", 8.5f);
     beats_.reset();
 
     events_.clear();
@@ -46,24 +53,28 @@ void SceneChatGPTLaunch::update(float dt, float sceneTime, CameraRig& camera,
         camera.setTargetZoom(1.0f);
     }
     story.lerpToward(dt, 0.3f, 0.9f, 0.3f, 0.5f, 5.0f);
+    openAI_.update(dt, sceneTime);
     timeline_.update(dt, sceneTime);
 }
 
 void SceneChatGPTLaunch::draw(float sceneTime, float alpha, CameraRig& camera,
                               const StoryState& story) {
-    civ::drawBackdrop(sceneTime, alpha, 5);
+    civ::drawBackdrop(sceneTime, alpha, 5, palette::ArchiveText);
     civ::drawSignalRain(18, layout::CENTER_Y + 8, 234, layout::CENTER_H - 16, 40,
                         palette::ArchiveText, sceneTime, alpha * story.adoptionLevel);
     civ::drawCenterReticle(sceneTime, palette::ArchiveText, alpha);
     civ::drawImpactFlash(sceneTime, 3.5f, palette::ArchiveText, alpha);
 
-    const Rectangle chat = {45, 132, 180, 142};
+    openAI_.setAlpha(alpha * motion::smoothstep(2.5f, 4.0f, sceneTime));
+    openAI_.draw(sceneTime);
+
+    const Rectangle chat = {34, 128, 202, 148};
     const char* prompt = "Explain quantum computing";
     const int chars = beats_.passed("prompt_type", sceneTime)
         ? static_cast<int>(motion::clamp01((sceneTime - 0.8f) / 1.5f) * 25) : 0;
     icon::drawChatWindow(chat, prompt, chars, motion::pulse(sceneTime, 1.5f), alpha);
     icon::drawTokenStream(chat, motion::smoothstep(2.6f, 4.3f, sceneTime),
-                          palette::ArchiveText, sceneTime, alpha);
+                          palette::TerminalWhite, sceneTime, alpha);
 
     if (beats_.passed("shockwave", sceneTime)) {
         const float shockT = motion::clamp01((sceneTime - 3.5f) / 2.0f);
@@ -95,7 +106,7 @@ void SceneChatGPTLaunch::draw(float sceneTime, float alpha, CameraRig& camera,
 
     civ::drawEditorialFrame({"2022", "CHATGPT GOES PUBLIC.", "THE PUBLIC FINALLY FELT IT.",
                              "ADOPTION ENGINE", "PROMPT / RESPONSE / SHOCKWAVE",
-                             "MASS INTERFACE IGNITION", palette::ArchiveText, 7, 5},
+                             "MASS INTERFACE IGNITION", palette::TerminalWhite, 7, 5},
                             story, sceneTime, alpha);
     timeline_.setAlpha(alpha);
     timeline_.draw(sceneTime);
