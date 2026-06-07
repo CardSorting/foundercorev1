@@ -18,7 +18,7 @@ public:
     float duration() const override { return 8.0f; }
     const char* title() const override { return "The Original Mission"; }
     const char* placard() const override { return "THE MISSION: BUILD AGI SAFELY"; }
-    int sceneIndex() const override { return 3; }
+    int sceneIndex() const override { return 4; }
 
 private:
     AnimatedNode openAI_;

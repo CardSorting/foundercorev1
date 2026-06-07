@@ -1,5 +1,6 @@
 #include "scenes/SceneIndustryReacts.hpp"
 #include "systems/PrimitiveIcon.hpp"
+#include "systems/CivilizationOS.hpp"
 #include "systems/Placard.hpp"
 #include "render/Palette.hpp"
 #include "core/Layout.hpp"
@@ -17,15 +18,15 @@ void SceneIndustryReacts::onEnter(StoryState& story, CompositionGuard& guard) {
 
     towers_ = {
         {{layout::CX, 286}, 34, 104, palette::InstGoogle, palette::AlertRed, "GOOGLE"},
-        {{82, 324}, 28, 82, palette::InstMeta, palette::AlertYellow, "META"},
-        {{188, 324}, 28, 82, palette::InstMicrosoft, palette::AlertRed, "MSFT"},
-        {{layout::CX, 378}, 32, 72, palette::InstAmazon, palette::AlertYellow, "AMZN"},
+        {{82, 330}, 28, 82, palette::InstMeta, palette::AlertYellow, "META"},
+        {{188, 330}, 28, 82, palette::InstMicrosoft, palette::AlertRed, "MSFT"},
+        {{layout::CX, 350}, 32, 72, palette::InstAmazon, palette::AlertYellow, "AMZN"},
     };
 
     startups_.clear();
     for (int row = 0; row < 4; ++row) {
         for (int i = 0; i < 3; ++i) {
-            Vector2 pos = {layout::CX + (i - 1) * 42.0f, 430.0f - row * 34.0f};
+            Vector2 pos = {layout::CX + (i - 1) * 42.0f, 346.0f - row * 28.0f};
             startups_.emplace_back(pos, 4, palette::InstOpenAI, "AI", NodeImportance::Minor);
             startups_.back().setDrawProgress(0.0f);
         }
@@ -64,12 +65,12 @@ void SceneIndustryReacts::update(float dt, float sceneTime, CameraRig& /*camera*
 
 void SceneIndustryReacts::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                                const StoryState& story) {
-    icon::drawGridBackground(sceneTime, alpha);
-
-    DrawText("EVERYONE", layout::CX - 38, layout::HEADER_Y, 10,
-             palette::WithAlpha(palette::AlertRed, alpha));
-    DrawText("PIVOTS.", layout::CX - 28, layout::HEADER_Y + 16, 9,
-             palette::WithAlpha(palette::ArchiveText, alpha));
+    civ::drawBackdrop(sceneTime, alpha, 5);
+    civ::drawSignalRain(18, layout::CENTER_Y + 8, 234, layout::CENTER_H - 16, 46,
+                        palette::AlertRed, sceneTime, alpha * story.tensionLevel);
+    civ::drawCenterReticle(sceneTime, palette::AlertRed, alpha);
+    civ::drawImpactFlash(sceneTime, 0.3f, palette::AlertRed, alpha);
+    civ::drawImpactFlash(sceneTime, 2.5f, palette::CapitalGold, alpha);
 
     if (beats_.passed("alert_sweep", sceneTime)) {
         for (int i = 0; i < 5; ++i) {
@@ -88,6 +89,16 @@ void SceneIndustryReacts::draw(float sceneTime, float alpha, CameraRig& /*camera
     for (auto& cl : capitalLines_) { cl.setAlpha(alpha * story.capitalIntensity); cl.draw(sceneTime); }
     for (auto& s : startups_) { s.setAlpha(s.alpha() * alpha); s.draw(sceneTime); }
 
+    DrawText("STARTUP PROLIFERATION", layout::CX - 61, 110, 6,
+             palette::WithAlpha(palette::CapitalGold,
+                                alpha * motion::smoothstep(1.0f, 2.0f, sceneTime)));
+    civ::drawAdoptionCounter(48, 250, 174, story.capitalIntensity, palette::CapitalGold,
+                             sceneTime, alpha * motion::smoothstep(2.5f, 3.5f, sceneTime));
+
+    civ::drawEditorialFrame({"2023", "EVERYONE PIVOTED.", "THE ECOSYSTEM REACTED.",
+                             "VISUAL TENSION", "ALERTS / CAPITAL / STARTUPS",
+                             "CONTROLLED CHAOS", palette::AlertRed, 8, 5},
+                            story, sceneTime, alpha);
     timeline_.setAlpha(alpha);
     timeline_.draw(sceneTime);
 }

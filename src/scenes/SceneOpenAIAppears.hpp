@@ -20,7 +20,7 @@ public:
     float duration() const override { return 9.0f; }
     const char* title() const override { return "OpenAI Forms"; }
     const char* placard() const override { return "OPENAI FORMS"; }
-    int sceneIndex() const override { return 2; }
+    int sceneIndex() const override { return 3; }
 
 private:
     std::vector<TowerInst> towers_;

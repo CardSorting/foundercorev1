@@ -25,7 +25,9 @@ set(SOURCES
     src/systems/AnimatedEdge.cpp
     src/systems/Timeline.cpp
     src/systems/Placard.cpp
+    src/systems/CivilizationOS.cpp
     src/scenes/SceneColdOpen.cpp
+    src/scenes/SceneRewind.cpp
     src/scenes/SceneBeforeAIRace.cpp
     src/scenes/SceneOpenAIAppears.cpp
     src/scenes/SceneTheMission.cpp

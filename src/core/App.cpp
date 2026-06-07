@@ -3,6 +3,7 @@
 #include "core/NarrationBeats.hpp"
 
 #include "scenes/SceneColdOpen.hpp"
+#include "scenes/SceneRewind.hpp"
 #include "scenes/SceneBeforeAIRace.hpp"
 #include "scenes/SceneOpenAIAppears.hpp"
 #include "scenes/SceneTheMission.hpp"
@@ -18,6 +19,7 @@
 
 App::App(const AppConfig& config) : config_(config) {
     director_.addScene(std::make_unique<SceneColdOpen>());
+    director_.addScene(std::make_unique<SceneRewind>());
     director_.addScene(std::make_unique<SceneBeforeAIRace>());
     director_.addScene(std::make_unique<SceneOpenAIAppears>());
     director_.addScene(std::make_unique<SceneTheMission>());
@@ -51,7 +53,7 @@ void App::handleInput() {
     if (IsKeyPressed(KEY_RIGHT)) director_.goToScene(director_.currentIndex() + 1);
     if (IsKeyPressed(KEY_LEFT)) director_.goToScene(director_.currentIndex() - 1);
     if (IsKeyPressed(KEY_ZERO)) director_.goToScene(0);
-    for (int i = 0; i < 8; ++i) {
+    for (int i = 0; i < 9; ++i) {
         if (IsKeyPressed(KEY_ONE + i)) director_.goToScene(i + 1);
     }
     if (IsKeyPressed(KEY_EQUAL) || IsKeyPressed(KEY_KP_ADD)) {
@@ -64,9 +66,10 @@ void App::handleInput() {
 
 void App::drawHud() {
     if (config_.exportMode) return;
-    DrawText(TextFormat("Scene %d/9  |  %.1fx", director_.currentIndex() + 1, director_.tempo().speed()),
+    DrawText(TextFormat("Scene %d/%d  |  %.1fx", director_.currentIndex() + 1,
+                        director_.sceneCount(), director_.tempo().speed()),
              12, 10, 12, palette::WithAlpha(palette::ArchiveMuted, 0.75f));
-    DrawText("[Space] export  [S] shot  [R] restart  [0-8] jump  +/- tempo",
+    DrawText("[Space] export  [S] shot  [R] restart  [0-9] jump  +/- tempo",
              12, config_.height - 24, 10, palette::WithAlpha(palette::ArchiveMuted, 0.55f));
     if (exporter_.enabled()) {
         DrawText(TextFormat("EXPORT %d", exporter_.frameIndex()),
@@ -87,7 +90,7 @@ void App::drawSubtitles() {
     if (!cue) return;
 
     constexpr int boxX = 18;
-    constexpr int boxY = 410;
+    constexpr int boxY = 382;
     constexpr int boxW = 234;
     constexpr int fontSize = 5;
     DrawRectangle(boxX, boxY, boxW, 24, palette::WithAlpha(palette::ArchiveGraphite, 0.84f));

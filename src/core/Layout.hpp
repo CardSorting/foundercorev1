@@ -10,24 +10,26 @@ constexpr int CX = px::VW / 2;       // 135
 constexpr int SAFE_L = 18;
 constexpr int SAFE_R = px::VW - 18;
 
-// 0-22%: headline / year / emotional framing.
+// 0-14%: editorial strike zone.
 constexpr int TOP_Y = 0;
-constexpr int TOP_H = 106;
-constexpr int HEADER_Y = 20;
-constexpr int CAPTION_Y = 46;
+constexpr int TOP_H = 67;
+constexpr int HEADER_Y = 7;
+constexpr int CAPTION_Y = 48;
 
-// 22-72%: dominant visual story object. Keep the center band privileged.
-constexpr int CENTER_Y = 106;
-constexpr int CENTER_H = 240;
+// 14-74%: dominant historical action. Keep the center band privileged.
+constexpr int CENTER_Y = 67;
+constexpr int CENTER_H = 288;
 constexpr int CENTER_TOP = CENTER_Y + 10;
-constexpr int FOCAL_Y = 228;
+constexpr int FOCAL_Y = 214;
 constexpr int CENTER_BOTTOM = CENTER_Y + CENTER_H;
 
-// 72-100%: context systems, subtitles, labels, timeline, platform-safe UI.
-constexpr int CONTEXT_Y = 346;
-constexpr int CONTEXT_H = px::VH - CONTEXT_Y;
-constexpr int HORIZON_Y = 382;
-constexpr int TIMELINE_Y = 452;
+// 74-90%: Bloomberg-style context field. 90-100% stays platform-safe.
+constexpr int CONTEXT_Y = 355;
+constexpr int CONTEXT_H = 77;
+constexpr int SAFE_Y = 432;
+constexpr int SAFE_H = px::VH - SAFE_Y;
+constexpr int HORIZON_Y = 354;
+constexpr int TIMELINE_Y = 417;
 constexpr int TIMELINE_X = 18;
 constexpr int TIMELINE_W = 234;
 
@@ -37,12 +39,12 @@ constexpr int CENTER_BAND_R = 216;
 inline Timeline makeTimeline() { return Timeline(TIMELINE_X, TIMELINE_Y, TIMELINE_W); }
 
 inline Vector2 towerBase(int index) {
-    const Vector2 p[] = {{86, 326}, {184, 326}, {104, 394}, {166, 394}};
+    const Vector2 p[] = {{86, 326}, {184, 326}, {104, 348}, {166, 348}};
     return p[index % 4];
 }
 
 inline Vector2 towerStack(int index) {
-    const Vector2 p[] = {{CX, 330}, {86, 360}, {184, 360}, {CX, 420}};
+    const Vector2 p[] = {{CX, 330}, {86, 348}, {184, 348}, {CX, 352}};
     return p[index % 4];
 }
 

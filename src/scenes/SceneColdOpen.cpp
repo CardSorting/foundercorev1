@@ -1,5 +1,6 @@
 #include "scenes/SceneColdOpen.hpp"
 #include "systems/PrimitiveIcon.hpp"
+#include "systems/CivilizationOS.hpp"
 #include "systems/Placard.hpp"
 #include "systems/AnimatedEdge.hpp"
 #include "render/Palette.hpp"
@@ -55,17 +56,19 @@ void SceneColdOpen::update(float dt, float sceneTime, CameraRig& camera,
 
 void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                          const StoryState& story) {
-    icon::drawGridBackground(sceneTime, alpha * 0.8f);
+    civ::drawBackdrop(sceneTime, alpha, 5);
+    civ::drawSignalRain(18, layout::CENTER_Y + 6, 234, layout::CENTER_H - 18, 28,
+                        palette::AlertRed, sceneTime, alpha);
+    civ::drawCenterReticle(sceneTime, palette::AlertRed, alpha);
 
     const float flash = motion::pulse(alertPhase_, 2.5f);
     DrawRectangle(0, 0, px::VW, px::VH,
                   palette::WithAlpha(palette::AlertRed, alpha * flash * 0.08f * story.tensionLevel));
 
-    // Hook — instant read in the top zone.
-    DrawText("ONE CHATBOT", layout::CX - 48, layout::HEADER_Y, 10,
-             palette::WithAlpha(palette::ArchiveText, alpha));
-    DrawText("CHANGED TECH.", layout::CX - 52, layout::HEADER_Y + 16, 10,
-             palette::WithAlpha(palette::CapitalGold, alpha));
+    civ::drawImpactFlash(sceneTime, 0.4f, palette::AlertRed, alpha);
+    civ::drawImpactFlash(sceneTime, 1.2f, palette::InstOpenAI, alpha);
+    civ::drawImpactFlash(sceneTime, 2.0f, palette::CapitalGold, alpha);
+    civ::drawImpactFlash(sceneTime, 3.0f, palette::ArchiveText, alpha);
 
     const float towerT = motion::smoothstep(0.3f, 0.8f, sceneTime);
     for (size_t i = 0; i < towers_.size(); ++i) {
@@ -76,11 +79,13 @@ void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                              16, 10, flash, alpha * towerT);
     }
 
-    const Rectangle terminal = {34, 138, 202, 92};
+    const Rectangle terminal = {32, 110, 206, 106};
     icon::drawChatWindow(terminal, "What changed tech?", 18,
                          motion::pulse(sceneTime, 1.5f), alpha);
-    DrawText("PUBLIC AI", layout::CX - 22, 242, 6,
+    DrawText("PUBLIC AI", layout::CX - 22, 228, 6,
              palette::WithAlpha(palette::ArchiveText, alpha * motion::smoothstep(0.6f, 1.1f, sceneTime)));
+    civ::drawAdoptionCounter(52, 240, 166, story.adoptionLevel, palette::ArchiveText,
+                             sceneTime, alpha * motion::smoothstep(0.8f, 1.4f, sceneTime));
 
     const float startupT = motion::smoothstep(1.0f, 2.5f, sceneTime);
     for (size_t i = 0; i < startups_.size(); ++i) {
@@ -108,6 +113,10 @@ void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
         }
     }
 
+    civ::drawEditorialFrame({"2022", "ONE CHATBOT CHANGED TECH.", "WHAT HAPPENED?",
+                             "ATTENTION ECONOMY", "ALERTS / CAPITAL / USERS",
+                             "NEW PAYOFF EVERY 1.25S", palette::AlertRed, 0, 5},
+                            story, sceneTime, alpha);
     timeline_.setAlpha(alpha);
     timeline_.draw(sceneTime);
 }

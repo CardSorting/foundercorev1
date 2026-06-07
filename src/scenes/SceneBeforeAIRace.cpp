@@ -1,5 +1,6 @@
 #include "scenes/SceneBeforeAIRace.hpp"
 #include "systems/PrimitiveIcon.hpp"
+#include "systems/CivilizationOS.hpp"
 #include "systems/Placard.hpp"
 #include "render/Palette.hpp"
 #include "core/Layout.hpp"
@@ -10,17 +11,17 @@ SceneBeforeAIRace::SceneBeforeAIRace() : timeline_(layout::makeTimeline()) {}
 void SceneBeforeAIRace::onEnter(StoryState& story, CompositionGuard& guard) {
     Scene::onEnter(story, guard);
     beats_.clear();
-    beats_.beat("title", 0.0f);
     beats_.beat("tower_1", 0.5f);
     beats_.beat("tower_all", 1.5f);
     beats_.beat("lab_pulse", 3.0f);
+    beats_.beat("core_scan", 5.0f);
     beats_.reset();
 
     towers_ = {
-        {{layout::CX, 338}, 46, 148, palette::InstGoogle, palette::InstGoogle, "GOOGLE"},
-        {{78, 370}, 34, 118, palette::InstMeta, palette::InstMeta, "META"},
-        {{192, 374}, 34, 122, palette::InstMicrosoft, palette::InstMicrosoft, "MSFT"},
-        {{layout::CX, 430}, 40, 86, palette::InstAmazon, palette::InstAmazon, "AMZN"},
+        {{layout::CX, 340}, 48, 156, palette::InstGoogle, palette::InstGoogle, "GOOGLE"},
+        {{78, 350}, 34, 120, palette::InstMeta, palette::InstMeta, "META"},
+        {{192, 350}, 34, 124, palette::InstMicrosoft, palette::InstMicrosoft, "MSFT"},
+        {{layout::CX, 354}, 42, 88, palette::InstAmazon, palette::InstAmazon, "AMZN"},
     };
     timeline_.setActiveYear(2015);
 }
@@ -33,22 +34,10 @@ void SceneBeforeAIRace::update(float dt, float sceneTime, CameraRig& /*camera*/,
 }
 
 void SceneBeforeAIRace::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
-                             const StoryState& /*story*/) {
-    icon::drawGridBackground(sceneTime, alpha);
-    icon::drawHorizonLine(layout::HORIZON_Y + 20, palette::ArchiveMuted, 0.5f * alpha);
-
-    DrawText("REWIND TO 2015", layout::CX - 50, layout::HEADER_Y, 8,
-             palette::WithAlpha(palette::ArchiveText, alpha));
-    DrawText("AI BEHIND WALLS", layout::CX - 48, layout::HEADER_Y + 14, 8,
-             palette::WithAlpha(palette::ResearchBlueDim, alpha));
-
-    const float rewind = motion::smoothstep(0.0f, 1.3f, sceneTime);
-    DrawLine(layout::CX, 78, layout::CX, 168,
-             palette::WithAlpha(palette::ArchiveMuted, alpha * (1.0f - rewind * 0.35f)));
-    DrawText("2022", layout::CX - 12, 78, 5, palette::WithAlpha(palette::AlertRed, alpha * (1.0f - rewind)));
-    DrawText("2015", layout::CX - 12, 150, 6, palette::WithAlpha(palette::ArchiveText, alpha));
-    DrawCircle(layout::CX, px::snap(78.0f + rewind * 72.0f), 4,
-               palette::WithAlpha(palette::ResearchBlue, alpha));
+                             const StoryState& story) {
+    civ::drawBackdrop(sceneTime, alpha, 2);
+    icon::drawHorizonLine(layout::HORIZON_Y, palette::ArchiveMuted, 0.5f * alpha);
+    civ::drawCenterReticle(sceneTime, palette::ResearchBlueDim, alpha * 0.7f);
 
     for (size_t i = 0; i < towers_.size(); ++i) {
         const float t = motion::delayedLerp(0.0f, 1.0f, sceneTime, 0.4f + i * 0.25f, 0.5f);
@@ -61,6 +50,18 @@ void SceneBeforeAIRace::draw(float sceneTime, float alpha, CameraRig& /*camera*/
         }
     }
 
+    if (beats_.passed("core_scan", sceneTime)) {
+        const float scan = motion::smoothstep(5.0f, 7.0f, sceneTime);
+        DrawRectangle(layout::CENTER_BAND_L, px::snap(184.0f + scan * 118.0f), 162, 2,
+                      palette::WithAlpha(palette::ResearchBlue, 0.55f * alpha));
+        DrawText("AI CORES WERE INTERNAL", layout::CX - 57, 116, 6,
+                 palette::WithAlpha(palette::ArchiveMuted, alpha * scan));
+    }
+
+    civ::drawEditorialFrame({"2015", "AI LIVED INSIDE GIANTS.", "CENTRALIZED POWER.",
+                             "DENSITY ENGINE", "TOWERS / LAB CORES",
+                             "PUBLIC ACCESS: NEAR ZERO", palette::ResearchBlueDim, 2, 2},
+                            story, sceneTime, alpha);
     timeline_.setAlpha(alpha);
     timeline_.draw(sceneTime);
 }

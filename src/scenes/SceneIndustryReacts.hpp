@@ -19,7 +19,7 @@ public:
     float duration() const override { return 9.0f; }
     const char* title() const override { return "Industry Panic"; }
     const char* placard() const override { return "THE INDUSTRY PANICKED"; }
-    int sceneIndex() const override { return 7; }
+    int sceneIndex() const override { return 8; }
 
 private:
     std::vector<TowerInst> towers_;

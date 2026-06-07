@@ -18,7 +18,7 @@ public:
     float duration() const override { return 11.0f; }
     const char* title() const override { return "Compute Becomes Gravity"; }
     const char* placard() const override { return "COMPUTE BECAME THE CONSTRAINT"; }
-    int sceneIndex() const override { return 4; }
+    int sceneIndex() const override { return 5; }
 
 private:
     AnimatedNode openAI_;

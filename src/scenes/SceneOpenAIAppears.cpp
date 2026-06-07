@@ -1,5 +1,6 @@
 #include "scenes/SceneOpenAIAppears.hpp"
 #include "systems/PrimitiveIcon.hpp"
+#include "systems/CivilizationOS.hpp"
 #include "systems/Placard.hpp"
 #include "render/Palette.hpp"
 #include "core/Layout.hpp"
@@ -22,8 +23,8 @@ void SceneOpenAIAppears::onEnter(StoryState& story, CompositionGuard& guard) {
     constellation_ = false;
 
     towers_ = {
-        {{90, 390}, 26, 92, palette::InstGoogle, palette::InstGoogle, "GOOGLE"},
-        {{180, 390}, 26, 92, palette::InstMeta, palette::InstMeta, "META"},
+        {{90, 350}, 26, 92, palette::InstGoogle, palette::InstGoogle, "GOOGLE"},
+        {{180, 350}, 26, 92, palette::InstMeta, palette::InstMeta, "META"},
     };
     openAI_.setDrawProgress(0.0f);
     founders_ = {
@@ -47,8 +48,9 @@ void SceneOpenAIAppears::update(float dt, float sceneTime, CameraRig& /*camera*/
 }
 
 void SceneOpenAIAppears::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
-                              const StoryState& /*story*/) {
-    icon::drawGridBackground(sceneTime, alpha);
+                              const StoryState& story) {
+    civ::drawBackdrop(sceneTime, alpha, 3);
+    civ::drawCenterReticle(sceneTime, palette::InstOpenAI, alpha);
     for (const auto& t : towers_) {
         icon::drawInstitutionTower(t.base, t.width, t.height, t.body, t.accent,
                                    sceneTime, 0.2f, alpha * 0.45f);
@@ -60,11 +62,6 @@ void SceneOpenAIAppears::draw(float sceneTime, float alpha, CameraRig& /*camera*
     openAI_.setAlpha(alpha);
     openAI_.draw(sceneTime);
 
-    DrawText("OPENAI", layout::CX - 30, layout::HEADER_Y, 10,
-             palette::WithAlpha(palette::InstOpenAI, alpha));
-    DrawText("FORMS.", layout::CX - 24, layout::HEADER_Y + 16, 9,
-             palette::WithAlpha(palette::ArchiveText, alpha));
-
     int founderIndex = 0;
     for (const auto& f : founders_) {
         if (!beats_.passed("founder_reveal", sceneTime)) continue;
@@ -74,10 +71,22 @@ void SceneOpenAIAppears::draw(float sceneTime, float alpha, CameraRig& /*camera*
         const float row = static_cast<float>(founderIndex / 2);
         const float pull = constellation_ ? 0.0f : motion::pulse(sceneTime + founderIndex, 1.0f) * 5.0f;
         Vector2 pos = {layout::CX + side * (34.0f + pull), layout::FOCAL_Y - 58.0f + row * 34.0f};
+        if (constellation_) {
+            DrawLine(px::snap(pos.x), px::snap(pos.y), px::snap(openAI_.position().x),
+                     px::snap(openAI_.position().y),
+                     palette::WithAlpha(palette::ResearchBlueDim, 0.28f * a));
+        }
         icon::drawFounderBust(pos, palette::ResearchBlueGlow, a);
+        if (appear > 0.9f) {
+            placard::drawNameplate({pos.x, pos.y + 8.0f}, f.name, palette::InstOpenAI, a * 0.72f);
+        }
         ++founderIndex;
     }
 
+    civ::drawEditorialFrame({"2015", "OPENAI FORMS.", "A NEW INSTITUTION.",
+                             "STORY ENGINE", "FOUNDERS / NODE LOCK",
+                             "INDEPENDENT RESEARCH ENTITY", palette::InstOpenAI, 3, 3},
+                            story, sceneTime, alpha);
     timeline_.setAlpha(alpha);
     timeline_.draw(sceneTime);
 }

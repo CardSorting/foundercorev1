@@ -18,7 +18,7 @@ public:
     float duration() const override { return 9.0f; }
     const char* title() const override { return "The AI Race Begins"; }
     const char* placard() const override { return "THE AI RACE BEGINS"; }
-    int sceneIndex() const override { return 8; }
+    int sceneIndex() const override { return 9; }
 
 private:
     std::vector<AnimatedNode> institutions_;

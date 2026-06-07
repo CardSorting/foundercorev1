@@ -1,5 +1,6 @@
 #include "scenes/SceneTheMission.hpp"
 #include "systems/PrimitiveIcon.hpp"
+#include "systems/CivilizationOS.hpp"
 #include "systems/Placard.hpp"
 #include "render/Palette.hpp"
 #include "core/Layout.hpp"
@@ -48,13 +49,9 @@ void SceneTheMission::update(float dt, float sceneTime, CameraRig& /*camera*/,
 }
 
 void SceneTheMission::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
-                           const StoryState& /*story*/) {
-    icon::drawGridBackground(sceneTime, alpha);
-
-    DrawText("THE MISSION", layout::CX - 44, layout::HEADER_Y, 8,
-             palette::WithAlpha(palette::ArchiveText, alpha));
-    DrawText("BUILD AGI SAFELY.", layout::CX - 48, layout::HEADER_Y + 14, 7,
-             palette::WithAlpha(palette::ArchiveText, alpha));
+                           const StoryState& story) {
+    civ::drawBackdrop(sceneTime, alpha, 2);
+    civ::drawCenterReticle(sceneTime, palette::ResearchBlue, alpha * 0.75f);
 
     for (auto& e : edges_) { e.setAlpha(alpha * 0.7f); e.draw(sceneTime); }
     for (size_t i = 0; i < paperPositions_.size(); ++i) {
@@ -75,6 +72,17 @@ void SceneTheMission::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
 
     openAI_.setAlpha(alpha);
     openAI_.draw(sceneTime);
+    DrawText("IDEALISM", 26, 116, 5,
+             palette::WithAlpha(palette::ArchiveMuted, alpha * motion::smoothstep(0.5f, 1.3f, sceneTime)));
+    DrawText("CONTROL", 206, 116, 5,
+             palette::WithAlpha(palette::ArchiveMuted, alpha * motion::smoothstep(1.1f, 2.0f, sceneTime)));
+    DrawText("BENEFIT", layout::CX - 15, 322, 5,
+             palette::WithAlpha(palette::ArchiveMuted, alpha * motion::smoothstep(1.7f, 2.6f, sceneTime)));
+
+    civ::drawEditorialFrame({"2016", "THE MISSION", "BUILD AGI SAFELY.",
+                             "EDITORIAL ENGINE", "DOCTRINE / PAPERS / ORBITS",
+                             "PROSE LIVES IN NARRATION", palette::ResearchBlue, 4, 2},
+                            story, sceneTime, alpha);
     timeline_.setAlpha(alpha);
     timeline_.draw(sceneTime);
 }

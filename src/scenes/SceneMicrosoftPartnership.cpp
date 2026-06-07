@@ -1,5 +1,6 @@
 #include "scenes/SceneMicrosoftPartnership.hpp"
 #include "systems/PrimitiveIcon.hpp"
+#include "systems/CivilizationOS.hpp"
 #include "systems/Placard.hpp"
 #include "render/Palette.hpp"
 #include "core/Layout.hpp"
@@ -39,13 +40,10 @@ void SceneMicrosoftPartnership::update(float dt, float sceneTime, CameraRig& /*c
 }
 
 void SceneMicrosoftPartnership::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
-                                     const StoryState& /*story*/) {
-    icon::drawGridBackground(sceneTime, alpha);
-
-    DrawText("MICROSOFT", layout::CX - 42, layout::HEADER_Y, 9,
-             palette::WithAlpha(palette::CloudViolet, alpha));
-    DrawText("ENTERS.", layout::CX - 26, layout::HEADER_Y + 15, 8,
-             palette::WithAlpha(palette::ArchiveText, alpha));
+                                     const StoryState& story) {
+    civ::drawBackdrop(sceneTime, alpha, 3);
+    civ::drawCenterReticle(sceneTime, palette::CloudViolet, alpha);
+    civ::drawImpactFlash(sceneTime, 1.5f, palette::CloudViolet, alpha);
 
     if (beats_.passed("cloud_enter", sceneTime)) {
         icon::drawCloudNode({layout::CX - 34.0f, 104}, 22, palette::CloudViolet, sceneTime, alpha * 0.7f);
@@ -63,6 +61,16 @@ void SceneMicrosoftPartnership::draw(float sceneTime, float alpha, CameraRig& /*
     openAI_.setAlpha(alpha);
     microsoft_.draw(sceneTime);
     openAI_.draw(sceneTime);
+    DrawText("AZURE SCALE", layout::CX - 34, 216, 6,
+             palette::WithAlpha(palette::ArchiveText,
+                                alpha * motion::smoothstep(1.5f, 2.6f, sceneTime)));
+    civ::drawAdoptionCounter(76, 238, 118, story.computeIntensity, palette::CloudViolet,
+                             sceneTime, alpha * motion::smoothstep(2.0f, 3.4f, sceneTime));
+
+    civ::drawEditorialFrame({"2019", "MICROSOFT ALLIANCE.", "THE SCALE SHIFTED.",
+                             "FLOW ENGINE", "CLOUD PIPELINE / CAPITAL",
+                             "PARTNERSHIP STABILIZES SCALE", palette::CloudViolet, 6, 3},
+                            story, sceneTime, alpha);
     timeline_.setAlpha(alpha);
     timeline_.draw(sceneTime);
 }

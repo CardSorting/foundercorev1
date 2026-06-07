@@ -8,13 +8,14 @@
 TransitionKind transition::kindForExit(int sceneIndex) {
     switch (sceneIndex) {
         case 0: return TransitionKind::RewindSmash;
-        case 1: return TransitionKind::NodeZoom;
-        case 2: return TransitionKind::TerminalBoot;
-        case 3: return TransitionKind::DataWipe;
-        case 4: return TransitionKind::AlertInterrupt;
-        case 5: return TransitionKind::NodeZoom;
-        case 6: return TransitionKind::AlertInterrupt;
-        case 7: return TransitionKind::TimelineWhip;
+        case 1: return TransitionKind::TimelineWhip;
+        case 2: return TransitionKind::NodeZoom;
+        case 3: return TransitionKind::TerminalBoot;
+        case 4: return TransitionKind::DataWipe;
+        case 5: return TransitionKind::AlertInterrupt;
+        case 6: return TransitionKind::NodeZoom;
+        case 7: return TransitionKind::AlertInterrupt;
+        case 8: return TransitionKind::TimelineWhip;
         default: return TransitionKind::Crossfade;
     }
 }

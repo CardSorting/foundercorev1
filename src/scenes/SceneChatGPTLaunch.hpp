@@ -17,7 +17,7 @@ public:
     float duration() const override { return 11.0f; }
     const char* title() const override { return "ChatGPT Launch"; }
     const char* placard() const override { return "NOV 2022: CHATGPT"; }
-    int sceneIndex() const override { return 6; }
+    int sceneIndex() const override { return 7; }
 
 private:
     BeatTimeline beats_;

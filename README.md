@@ -1,6 +1,6 @@
 # FOUNDERCORE — OpenAI Pilot (9:16)
 
-Tech history museum terminal. **Arcade velocity**, editorial clarity, ~80 seconds at 1.0× tempo.
+Tech history museum terminal. **Arcade velocity**, editorial clarity, ~84 seconds at 1.0× tempo.
 
 ## Format
 
@@ -9,7 +9,7 @@ Tech history museum terminal. **Arcade velocity**, editorial clarity, ~80 second
 | Aspect ratio | **9:16 vertical** |
 | Output | 1080×1920 |
 | Virtual canvas | 270×480 (nearest-neighbor upscale) |
-| Runtime | ~60–90s (default ~80s + transitions) |
+| Runtime | ~60–90s (default ~84s + transitions) |
 
 ## Build & Run
 
@@ -23,7 +23,7 @@ cmake --build build
 
 | Key | Action |
 |-----|--------|
-| `0`–`8` | Jump to scene (0 = cold open) |
+| `0`–`9` | Jump to scene (0 = cold open) |
 | `Space` | Toggle PNG export |
 | `S` | Screenshot |
 | `R` | Restart |
@@ -55,19 +55,33 @@ filtering. `--subtitles` places narration cues in the caption-safe context zone.
 
 ## Story Structure
 
-**Start with consequence, then rewind.**
+**Start with consequence, then rewind into historical systems.**
 
 | # | Scene | Duration | Question answered |
 |---|-------|----------|-------------------|
 | 0 | Cold Open — Panic | 5s | Why does this matter now? |
-| 1 | 2015: AI Behind Walls | 9s | Why did OpenAI appear? |
-| 2 | OpenAI Forms | 9s | Who started it? |
-| 3 | The Original Mission | 8s | What problem were they solving? |
-| 4 | Compute Becomes Gravity | 11s | Why did compute change everything? |
-| 5 | Microsoft Alliance | 9s | Why did Microsoft matter? |
-| 6 | ChatGPT Launch | 11s | Why was ChatGPT the rupture? |
-| 7 | Industry Panic | 9s | Why did everyone panic? |
-| 8 | The AI Race Begins | 9s | What new era began? |
+| 1 | Rewind | 4s | Why is this historical? |
+| 2 | 2015: AI Behind Walls | 9s | Why did OpenAI appear? |
+| 3 | OpenAI Forms | 9s | Who started it? |
+| 4 | The Original Mission | 8s | What problem were they solving? |
+| 5 | Compute Becomes Gravity | 11s | Why did compute change everything? |
+| 6 | Microsoft Alliance | 9s | Why did Microsoft matter? |
+| 7 | ChatGPT Launch | 11s | Why was ChatGPT the rupture? |
+| 8 | Industry Panic | 9s | Why did everyone panic? |
+| 9 | The AI Race Begins | 9s | What new era began? |
+
+## Civilization OS Pass
+
+The renderer now treats every frame as a vertical-first information system:
+
+- **0–14% editorial strike zone**: year, narrative headline, emotional statement
+- **14–74% historical action field**: dominant nodes, towers, shockwaves, pipelines, maps
+- **74–90% systems context field**: metadata, state gauges, timeline, terminal labels
+- **90–100% platform-safe band**: no critical story objects
+
+The shared `CivilizationOS` layer provides editorial headers, payoff ticks,
+state gauges, rewind spines, impact flashes, signal rain, and center reticles.
+Scenes compose through that layer instead of drawing independent chrome.
 
 ## Visual Language
 
@@ -90,8 +104,9 @@ phone in under one second.
 src/core/       BeatTimeline, VisualEvent, StoryState, TempoController,
                 CompositionGuard, TransitionEffect, SceneDirector
 src/render/     PixelCanvas (270×480), Palette, CameraRig, CRTOverlay
-src/systems/    PrimitiveIcon, AnimatedNode, AnimatedEdge, Timeline, Placard
-src/scenes/     9 beat-driven scenes
+src/systems/    PrimitiveIcon, AnimatedNode, AnimatedEdge, Timeline, Placard,
+                CivilizationOS
+src/scenes/     10 beat-driven scenes
 ```
 
 ### Systems
@@ -102,6 +117,8 @@ src/scenes/     9 beat-driven scenes
 - **TempoController** — global speed; export stays deterministic at 1.0×
 - **CompositionGuard** — max 3 labels/scene, clustered spawns, spacing checks
 - **TransitionEffect** — rewind smash, timeline whip, data wipe, node zoom, alert interrupt, terminal boot
+- **CivilizationOS** — vertical editorial frame, payoff meter, context footer,
+  signal texture, rewind spine, impact flashes
 
 Narration script and beat timings: `src/core/NarrationBeats.hpp`
 

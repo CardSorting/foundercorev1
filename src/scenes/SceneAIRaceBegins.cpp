@@ -1,5 +1,6 @@
 #include "scenes/SceneAIRaceBegins.hpp"
 #include "systems/PrimitiveIcon.hpp"
+#include "systems/CivilizationOS.hpp"
 #include "systems/Placard.hpp"
 #include "render/Palette.hpp"
 #include "core/Layout.hpp"
@@ -65,14 +66,12 @@ void SceneAIRaceBegins::update(float dt, float sceneTime, CameraRig& /*camera*/,
 }
 
 void SceneAIRaceBegins::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
-                             const StoryState& /*story*/) {
-    icon::drawGridBackground(sceneTime, alpha);
+                             const StoryState& story) {
+    civ::drawBackdrop(sceneTime, alpha, 4);
     icon::drawMapContour(sceneTime, alpha);
-
-    DrawText("THE AI RACE", layout::CX - 48, layout::HEADER_Y, 10,
-             palette::WithAlpha(palette::ArchiveText, alpha));
-    DrawText("BEGINS.", layout::CX - 28, layout::HEADER_Y + 16, 9,
-             palette::WithAlpha(palette::ResearchBlue, alpha));
+    civ::drawCenterReticle(sceneTime, palette::ResearchBlue, alpha);
+    civ::drawSignalRain(20, layout::CENTER_Y + 8, 230, layout::CENTER_H - 18, 28,
+                        palette::ResearchBlue, sceneTime, alpha);
 
     DrawLine(layout::CX, 154, layout::CX, 330,
              palette::WithAlpha(palette::ArchiveMuted, alpha * 0.25f));
@@ -89,15 +88,18 @@ void SceneAIRaceBegins::draw(float sceneTime, float alpha, CameraRig& /*camera*/
 
     if (beats_.passed("end_card", sceneTime)) {
         const float finale = motion::smoothstep(7.0f, 8.5f, sceneTime) * alpha;
-        DrawRectangle(22, 356, 226, 54, palette::WithAlpha(palette::ArchiveGraphite, 0.92f * finale));
-        DrawRectangleLines(22, 356, 226, 54, palette::WithAlpha(palette::ResearchBlue, finale));
-        DrawText("THE MODERN AI RACE", 38, 365, 6, palette::WithAlpha(palette::ArchiveText, finale));
-        DrawText("HAD BEGUN.", 38, 378, 6, palette::WithAlpha(palette::ArchiveText, finale));
-        DrawText("FOUNDERCORE", 38, 393, 5, palette::WithAlpha(palette::CapitalGold, finale));
-        DrawText("TECH HISTORY AS CIVILIZATION", 38, 401, 4,
+        DrawRectangle(22, 306, 226, 42, palette::WithAlpha(palette::ArchiveGraphite, 0.92f * finale));
+        DrawRectangleLines(22, 306, 226, 42, palette::WithAlpha(palette::ResearchBlue, finale));
+        DrawText("THE MODERN AI RACE", 38, 315, 6, palette::WithAlpha(palette::ArchiveText, finale));
+        DrawText("HAD BEGUN.", 38, 328, 6, palette::WithAlpha(palette::ArchiveText, finale));
+        DrawText("FOUNDERCORE // CIVILIZATION OS", 38, 341, 4,
                  palette::WithAlpha(palette::ArchiveMuted, finale));
     }
 
+    civ::drawEditorialFrame({"2026", "THE AI RACE BEGINS.", "WE LIVE INSIDE THE MAP.",
+                             "STRATEGIC CLARITY", "INSTITUTIONS / FLOWS / CONSEQUENCES",
+                             "LIVING HISTORICAL MACHINE", palette::ResearchBlue, 9, 4},
+                            story, sceneTime, alpha);
     timeline_.setAlpha(alpha);
     timeline_.draw(sceneTime);
 }

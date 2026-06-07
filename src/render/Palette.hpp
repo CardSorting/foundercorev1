@@ -84,14 +84,16 @@ struct ScenePalette {
 
 inline ScenePalette ForScene(int index) {
     switch (index) {
-        case 0: return {ArchiveDark, ResearchBlueDim, ArchiveMuted};       // 2015 vaults
-        case 1: return {ArchiveDark, InstOpenAI, ResearchBlueGlow};        // OpenAI forms
-        case 2: return {ArchiveDark, ResearchBlue, NeutralPaper};            // Mission
-        case 3: return {ArchiveGraphite, ComputeGreen, GPUPurple};        // Compute
-        case 4: return {ArchiveDark, CloudViolet, InstMicrosoft};            // Microsoft
-        case 5: return {ArchiveDark, ArchiveText, InstOpenAI};               // ChatGPT
-        case 6: return {ArchiveGraphite, AlertRed, CapitalGold};             // Industry
-        case 7: return {ArchiveDark, ResearchBlue, InstNvidia};              // AI race
+        case 0: return {ArchiveDark, AlertRed, CapitalGold};                // ChatGPT panic
+        case 1: return {ArchiveDark, CapitalGold, ArchiveMuted};            // Rewind
+        case 2: return {ArchiveDark, ResearchBlueDim, ArchiveMuted};        // 2015 vaults
+        case 3: return {ArchiveDark, InstOpenAI, ResearchBlueGlow};         // OpenAI forms
+        case 4: return {ArchiveDark, ResearchBlue, NeutralPaper};           // Mission
+        case 5: return {ArchiveGraphite, ComputeGreen, GPUPurple};          // Compute
+        case 6: return {ArchiveDark, CloudViolet, InstMicrosoft};           // Microsoft
+        case 7: return {ArchiveDark, ArchiveText, InstOpenAI};              // ChatGPT
+        case 8: return {ArchiveGraphite, AlertRed, CapitalGold};            // Industry
+        case 9: return {ArchiveDark, ResearchBlue, InstNvidia};             // AI race
         default: return {ArchiveDark, ResearchBlue, ArchiveMuted};
     }
 }

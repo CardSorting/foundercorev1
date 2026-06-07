@@ -26,6 +26,7 @@ public:
     CompositionGuard& guard() { return guard_; }
 
     int currentIndex() const { return currentIndex_; }
+    int sceneCount() const { return static_cast<int>(scenes_.size()); }
     float sceneTime() const { return sceneTime_; }
     float totalTime() const { return totalTime_; }
     bool isFinished() const { return finished_; }

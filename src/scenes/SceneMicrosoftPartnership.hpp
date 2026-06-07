@@ -17,7 +17,7 @@ public:
     float duration() const override { return 9.0f; }
     const char* title() const override { return "Microsoft Alliance"; }
     const char* placard() const override { return "2019: MICROSOFT ENTERS"; }
-    int sceneIndex() const override { return 5; }
+    int sceneIndex() const override { return 6; }
 
 private:
     AnimatedNode microsoft_;

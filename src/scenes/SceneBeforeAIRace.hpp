@@ -15,9 +15,9 @@ public:
     void draw(float sceneTime, float alpha, CameraRig& camera,
               const StoryState& story) override;
     float duration() const override { return 9.0f; }
-    const char* title() const override { return "AI Behind Walls"; }
+    const char* title() const override { return "AI Inside Giants"; }
     const char* placard() const override { return "2015: AI LIVED INSIDE THE GIANTS"; }
-    int sceneIndex() const override { return 1; }
+    int sceneIndex() const override { return 2; }
 
 private:
     std::vector<TowerInst> towers_;

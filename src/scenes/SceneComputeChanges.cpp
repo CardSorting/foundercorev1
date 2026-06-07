@@ -1,5 +1,6 @@
 #include "scenes/SceneComputeChanges.hpp"
 #include "systems/PrimitiveIcon.hpp"
+#include "systems/CivilizationOS.hpp"
 #include "systems/Placard.hpp"
 #include "render/Palette.hpp"
 #include "core/Layout.hpp"
@@ -22,13 +23,13 @@ void SceneComputeChanges::onEnter(StoryState& story, CompositionGuard& guard) {
     gpuPositions_.clear();
     for (int row = 0; row < 9; ++row) {
         for (int col = 0; col < 4; ++col) {
-            gpuPositions_.push_back({layout::CX - 48.0f + col * 32.0f, 414.0f - row * 22.0f});
+            gpuPositions_.push_back({layout::CX - 48.0f + col * 32.0f, 344.0f - row * 20.0f});
         }
     }
     powerLines_.clear();
-    powerLines_.emplace_back(Vector2{layout::CX, 414}, openAI_.position(), palette::ComputeGreen, EdgeKind::Compute);
-    powerLines_.emplace_back(Vector2{88, 392}, openAI_.position(), palette::ComputeGreen, EdgeKind::Compute);
-    powerLines_.emplace_back(Vector2{182, 392}, openAI_.position(), palette::ComputeGreen, EdgeKind::Compute);
+    powerLines_.emplace_back(Vector2{layout::CX, 346}, openAI_.position(), palette::ComputeGreen, EdgeKind::Compute);
+    powerLines_.emplace_back(Vector2{88, 336}, openAI_.position(), palette::ComputeGreen, EdgeKind::Compute);
+    powerLines_.emplace_back(Vector2{182, 336}, openAI_.position(), palette::ComputeGreen, EdgeKind::Compute);
     timeline_.setActiveYear(2018);
 }
 
@@ -52,19 +53,19 @@ void SceneComputeChanges::update(float dt, float sceneTime, CameraRig& /*camera*
 
 void SceneComputeChanges::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                                const StoryState& story) {
-    icon::drawGridBackground(sceneTime, alpha);
-
-    DrawText("COMPUTE", layout::CX - 34, layout::HEADER_Y, 10,
-             palette::WithAlpha(palette::ArchiveText, alpha));
-    DrawText("CHANGED EVERYTHING", layout::CX - 62, layout::HEADER_Y + 16, 7,
-             palette::WithAlpha(palette::ComputeGreen, alpha));
+    civ::drawBackdrop(sceneTime, alpha, 4);
+    civ::drawSignalRain(28, layout::CENTER_Y + 10, 214, layout::CENTER_H - 20, 34,
+                        palette::ComputeGreen, sceneTime, alpha);
+    civ::drawCenterReticle(sceneTime, palette::ComputeGreen, alpha);
+    civ::drawImpactFlash(sceneTime, 1.0f, palette::ComputeGreen, alpha);
+    civ::drawImpactFlash(sceneTime, 3.0f, palette::GPUPurple, alpha);
 
     for (int i = 0; i < 6; ++i) {
         const float heat = story.computeIntensity * motion::pulse(sceneTime + i * 0.2f, 1.2f);
-        DrawRectangle(40 + i * 34, 430 - px::snap(heat * 42.0f), 16, px::snap(heat * 42.0f),
+        DrawRectangle(40 + i * 34, 346 - px::snap(heat * 54.0f), 16, px::snap(heat * 54.0f),
                       palette::WithAlpha(palette::AlertRed, alpha * 0.25f));
     }
-    icon::drawDataCenterRack({layout::CX, 398}, 112, 54, sceneTime, alpha);
+    icon::drawDataCenterRack({layout::CX, 336}, 120, 42, sceneTime, alpha);
 
     const int gpuCount = beats_.passed("gpu_multiply", sceneTime)
         ? static_cast<int>(gpuPositions_.size())
@@ -79,6 +80,15 @@ void SceneComputeChanges::draw(float sceneTime, float alpha, CameraRig& /*camera
     for (auto& e : powerLines_) { e.setAlpha(alpha); e.draw(sceneTime); }
     openAI_.setAlpha(alpha);
     openAI_.draw(sceneTime);
+    DrawText("GPU MULTIPLICATION", layout::CX - 53, 106, 6,
+             palette::WithAlpha(palette::ComputeGreen, alpha * motion::smoothstep(3.0f, 4.0f, sceneTime)));
+    DrawText("HEAT / POWER / SCALE", layout::CX - 48, 326, 5,
+             palette::WithAlpha(palette::ArchiveMuted, alpha * story.computeIntensity));
+
+    civ::drawEditorialFrame({"2018", "COMPUTE BECAME GRAVITY.", "INFRASTRUCTURE TOOK OVER.",
+                             "VISUAL TENSION", "GPU TOWERS / HEAT BARS",
+                             "CAPACITY BECOMES STRATEGY", palette::ComputeGreen, 5, 4},
+                            story, sceneTime, alpha);
     timeline_.setAlpha(alpha);
     timeline_.draw(sceneTime);
 }

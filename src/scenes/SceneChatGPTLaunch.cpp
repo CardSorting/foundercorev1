@@ -1,5 +1,6 @@
 #include "scenes/SceneChatGPTLaunch.hpp"
 #include "systems/PrimitiveIcon.hpp"
+#include "systems/CivilizationOS.hpp"
 #include "systems/Placard.hpp"
 #include "render/Palette.hpp"
 #include "render/CameraRig.hpp"
@@ -27,10 +28,10 @@ void SceneChatGPTLaunch::onEnter(StoryState& story, CompositionGuard& guard) {
         {{0.0f, 1.0f}, "BIZ"}, {{-0.45f, 0.85f}, "RESEARCH"}, {{-0.45f, -0.75f}, "AUTO"},
     };
     userDots_.clear();
-    for (int i = 0; i < 140; ++i) {
-        const float col = static_cast<float>((i * 37) % 120) - 60.0f;
-        const float row = static_cast<float>(i / 12) * 12.0f;
-        userDots_.push_back({layout::CX + col, 430.0f - row});
+    for (int i = 0; i < 170; ++i) {
+        const float col = static_cast<float>((i * 37) % 146) - 73.0f;
+        const float row = static_cast<float>(i / 14) * 9.0f;
+        userDots_.push_back({layout::CX + col, 344.0f - row});
     }
     timeline_.addEvent(2022, "CHATGPT", palette::InstOpenAI);
     timeline_.setActiveYear(2022);
@@ -50,12 +51,11 @@ void SceneChatGPTLaunch::update(float dt, float sceneTime, CameraRig& camera,
 
 void SceneChatGPTLaunch::draw(float sceneTime, float alpha, CameraRig& camera,
                               const StoryState& story) {
-    icon::drawGridBackground(sceneTime, alpha);
-
-    DrawText("CHATGPT", layout::CX - 34, layout::HEADER_Y, 10,
-             palette::WithAlpha(palette::InstOpenAI, alpha));
-    DrawText("GOES PUBLIC", layout::CX - 44, layout::HEADER_Y + 16, 8,
-             palette::WithAlpha(palette::ArchiveText, alpha));
+    civ::drawBackdrop(sceneTime, alpha, 5);
+    civ::drawSignalRain(18, layout::CENTER_Y + 8, 234, layout::CENTER_H - 16, 40,
+                        palette::ArchiveText, sceneTime, alpha * story.adoptionLevel);
+    civ::drawCenterReticle(sceneTime, palette::ArchiveText, alpha);
+    civ::drawImpactFlash(sceneTime, 3.5f, palette::ArchiveText, alpha);
 
     const Rectangle chat = {45, 132, 180, 142};
     const char* prompt = "Explain quantum computing";
@@ -80,11 +80,21 @@ void SceneChatGPTLaunch::draw(float sceneTime, float alpha, CameraRig& camera,
         for (size_t i = 0; i < userDots_.size(); ++i) {
             const float wave = motion::smoothstep(6.0f + i * 0.02f, 7.5f + i * 0.02f, sceneTime);
             Vector2 p = userDots_[i];
-            p.y -= motion::clamp01((sceneTime - 6.0f) / 3.0f) * 56.0f;
+            p.y -= motion::clamp01((sceneTime - 6.0f) / 3.0f) * 28.0f;
             icon::drawUserDot(camera.apply(p), palette::InstOpenAI, alpha * wave);
         }
     }
 
+    civ::drawAdoptionCounter(50, 288, 170, story.adoptionLevel, palette::ArchiveText,
+                             sceneTime, alpha * motion::smoothstep(3.5f, 4.5f, sceneTime));
+    DrawText("ADOPTION SHOCK", layout::CX - 46, 300, 6,
+             palette::WithAlpha(palette::ArchiveText,
+                                alpha * motion::smoothstep(3.5f, 4.7f, sceneTime)));
+
+    civ::drawEditorialFrame({"2022", "CHATGPT GOES PUBLIC.", "THE PUBLIC FINALLY FELT IT.",
+                             "ADOPTION ENGINE", "PROMPT / RESPONSE / SHOCKWAVE",
+                             "MASS INTERFACE IGNITION", palette::ArchiveText, 7, 5},
+                            story, sceneTime, alpha);
     timeline_.setAlpha(alpha);
     timeline_.draw(sceneTime);
 }

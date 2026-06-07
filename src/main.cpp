@@ -31,7 +31,7 @@ static AppConfig parseArgs(int argc, char* argv[]) {
         else if (std::strcmp(argv[i], "--help") == 0 || std::strcmp(argv[i], "-h") == 0) {
             std::printf(
                 "FOUNDERCORE OpenAI Pilot — 9:16 vertical (1080×1920)\n"
-                "Virtual canvas 270×480, ~80s runtime at 1.0x tempo\n\n"
+                "Virtual canvas 270×480, ~84s runtime at 1.0x tempo\n\n"
                 "  --export           PNG sequence export\n"
                 "  --tiktok           Export profile: TikTok 1080×1920\n"
                 "  --shorts           Export profile: YouTube Shorts 1080×1920\n"
