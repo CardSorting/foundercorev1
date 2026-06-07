@@ -1,5 +1,6 @@
 #include "core/App.hpp"
 #include "render/Palette.hpp"
+#include "core/NarrationBeats.hpp"
 
 #include "scenes/SceneColdOpen.hpp"
 #include "scenes/SceneBeforeAIRace.hpp"
@@ -13,6 +14,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 
 App::App(const AppConfig& config) : config_(config) {
     director_.addScene(std::make_unique<SceneColdOpen>());
@@ -72,6 +74,45 @@ void App::drawHud() {
     }
 }
 
+void App::drawSubtitles() {
+    if (!config_.subtitles) return;
+
+    const char* cue = nullptr;
+    for (int i = 0; i < kNarrationBeatCount; ++i) {
+        if (kNarrationBeats[i].sceneIndex == director_.currentIndex() &&
+            kNarrationBeats[i].timeSeconds <= director_.sceneTime()) {
+            cue = kNarrationBeats[i].cue;
+        }
+    }
+    if (!cue) return;
+
+    constexpr int boxX = 18;
+    constexpr int boxY = 410;
+    constexpr int boxW = 234;
+    constexpr int fontSize = 5;
+    DrawRectangle(boxX, boxY, boxW, 24, palette::WithAlpha(palette::ArchiveGraphite, 0.84f));
+    DrawRectangleLines(boxX, boxY, boxW, 24, palette::WithAlpha(palette::ArchiveMuted, 0.45f));
+
+    const int len = static_cast<int>(std::strlen(cue));
+    if (len <= 42) {
+        const int tw = MeasureText(cue, fontSize);
+        DrawText(cue, boxX + (boxW - tw) / 2, boxY + 9, fontSize,
+                 palette::WithAlpha(palette::ArchiveText, 0.95f));
+        return;
+    }
+
+    int split = std::min(len, 40);
+    while (split > 18 && cue[split] != ' ') --split;
+    if (split <= 18) split = std::min(len, 40);
+
+    char line1[64] = {};
+    char line2[96] = {};
+    std::snprintf(line1, sizeof(line1), "%.*s", split, cue);
+    std::snprintf(line2, sizeof(line2), "%s", cue + split + (cue[split] == ' ' ? 1 : 0));
+    DrawText(line1, boxX + 8, boxY + 5, fontSize, palette::WithAlpha(palette::ArchiveText, 0.95f));
+    DrawText(line2, boxX + 8, boxY + 14, fontSize, palette::WithAlpha(palette::ArchiveText, 0.95f));
+}
+
 void App::run() {
     SetConfigFlags(FLAG_VSYNC_HINT);
     InitWindow(config_.width, config_.height,
@@ -95,6 +136,7 @@ void App::run() {
         canvas_.beginDraw();
         ClearBackground(palette::ArchiveDark);
         director_.draw();
+        drawSubtitles();
         canvas_.endDraw();
 
         crt_.draw(config_.width, config_.height, runTime_);

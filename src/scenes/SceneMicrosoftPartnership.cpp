@@ -6,9 +6,9 @@
 #include "core/Motion.hpp"
 
 SceneMicrosoftPartnership::SceneMicrosoftPartnership()
-    : microsoft_({60, layout::FOCAL_Y}, 14, palette::InstMicrosoft, "MSFT", NodeImportance::Institution)
-    , openAI_({210, layout::FOCAL_Y}, 12, palette::InstOpenAI, "OPENAI", NodeImportance::Major)
-    , pipeline_({60, layout::FOCAL_Y}, {210, layout::FOCAL_Y}, palette::CloudViolet, EdgeKind::Partnership)
+    : microsoft_({layout::CX, 132}, 15, palette::InstMicrosoft, "MSFT", NodeImportance::Institution)
+    , openAI_({layout::CX, 304}, 13, palette::InstOpenAI, "OPENAI", NodeImportance::Major)
+    , pipeline_({layout::CX, 150}, {layout::CX, 286}, palette::CloudViolet, EdgeKind::Partnership)
     , timeline_(layout::makeTimeline()) {}
 
 void SceneMicrosoftPartnership::onEnter(StoryState& story, CompositionGuard& guard) {
@@ -42,14 +42,19 @@ void SceneMicrosoftPartnership::draw(float sceneTime, float alpha, CameraRig& /*
                                      const StoryState& /*story*/) {
     icon::drawGridBackground(sceneTime, alpha);
 
-    DrawText("2019: MICROSOFT", layout::CX - 42, layout::CAPTION_Y, 6,
+    DrawText("MICROSOFT", layout::CX - 42, layout::HEADER_Y, 9,
              palette::WithAlpha(palette::CloudViolet, alpha));
-    DrawText("ENTERS.", layout::CX - 20, layout::CAPTION_Y + 10, 6,
+    DrawText("ENTERS.", layout::CX - 26, layout::HEADER_Y + 15, 8,
              palette::WithAlpha(palette::ArchiveText, alpha));
 
     if (beats_.passed("cloud_enter", sceneTime)) {
-        icon::drawCloudNode({60, 100}, 22, palette::CloudViolet, sceneTime, alpha);
-        icon::drawCloudNode({210, 95}, 24, palette::CloudViolet, sceneTime, alpha);
+        icon::drawCloudNode({layout::CX - 34.0f, 104}, 22, palette::CloudViolet, sceneTime, alpha * 0.7f);
+        icon::drawCloudNode({layout::CX + 34.0f, 100}, 24, palette::CloudViolet, sceneTime, alpha * 0.7f);
+        for (int i = 0; i < 5; ++i) {
+            const float y = 164.0f + i * 24.0f + motion::pulse(sceneTime + i, 1.0f) * 4.0f;
+            DrawRectangle(layout::CX - 4, px::snap(y), 8, 12,
+                          palette::WithAlpha(palette::CloudViolet, alpha * 0.28f));
+        }
     }
 
     pipeline_.setAlpha(alpha);

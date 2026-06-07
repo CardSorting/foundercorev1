@@ -23,12 +23,14 @@ void SceneChatGPTLaunch::onEnter(StoryState& story, CompositionGuard& guard) {
     events_.push({VisualEventType::CameraPush, 6.0f, {}, {}, WHITE, "", 0.8f});
 
     bursts_ = {
-        {{0.0f, -1.0f}, "CODE"}, {{0.87f, -0.5f}, "ESSAY"}, {{0.87f, 0.5f}, "WORK"},
-        {{0.0f, 1.0f}, "BIZ"}, {{-0.87f, 0.5f}, "RESEARCH"}, {{-0.87f, -0.5f}, "AUTO"},
+        {{0.0f, -1.0f}, "CODE"}, {{0.45f, -0.75f}, "ESSAY"}, {{0.45f, 0.85f}, "WORK"},
+        {{0.0f, 1.0f}, "BIZ"}, {{-0.45f, 0.85f}, "RESEARCH"}, {{-0.45f, -0.75f}, "AUTO"},
     };
     userDots_.clear();
-    for (int i = 0; i < 120; ++i) {
-        userDots_.push_back({static_cast<float>(std::rand() % px::VW), static_cast<float>(std::rand() % px::VH)});
+    for (int i = 0; i < 140; ++i) {
+        const float col = static_cast<float>((i * 37) % 120) - 60.0f;
+        const float row = static_cast<float>(i / 12) * 12.0f;
+        userDots_.push_back({layout::CX + col, 430.0f - row});
     }
     timeline_.addEvent(2022, "CHATGPT", palette::InstOpenAI);
     timeline_.setActiveYear(2022);
@@ -50,10 +52,12 @@ void SceneChatGPTLaunch::draw(float sceneTime, float alpha, CameraRig& camera,
                               const StoryState& story) {
     icon::drawGridBackground(sceneTime, alpha);
 
-    DrawText("NOV 2022: CHATGPT", layout::CX - 48, layout::CAPTION_Y, 6,
+    DrawText("CHATGPT", layout::CX - 34, layout::HEADER_Y, 10,
+             palette::WithAlpha(palette::InstOpenAI, alpha));
+    DrawText("GOES PUBLIC", layout::CX - 44, layout::HEADER_Y + 16, 8,
              palette::WithAlpha(palette::ArchiveText, alpha));
 
-    const Rectangle chat = {55, layout::FOCAL_Y - 30, 160, 44};
+    const Rectangle chat = {45, 132, 180, 142};
     const char* prompt = "Explain quantum computing";
     const int chars = beats_.passed("prompt_type", sceneTime)
         ? static_cast<int>(motion::clamp01((sceneTime - 0.8f) / 1.5f) * 25) : 0;
@@ -68,14 +72,16 @@ void SceneChatGPTLaunch::draw(float sceneTime, float alpha, CameraRig& camera,
     const float burstT = motion::easeOutBack(motion::clamp01((sceneTime - 3.0f) / 1.0f));
     for (const auto& b : bursts_) {
         Vector2 c = camera.apply({layout::CX, layout::FOCAL_Y});
-        Vector2 pos = {c.x + b.dir.x * 55.0f * burstT, c.y + b.dir.y * 35.0f * burstT};
+        Vector2 pos = {c.x + b.dir.x * 58.0f * burstT, c.y + b.dir.y * 86.0f * burstT};
         icon::drawDoctrineCard(pos, b.label, palette::InstOpenAI, alpha * burstT);
     }
 
     if (beats_.passed("user_rings", sceneTime)) {
         for (size_t i = 0; i < userDots_.size(); ++i) {
             const float wave = motion::smoothstep(6.0f + i * 0.02f, 7.5f + i * 0.02f, sceneTime);
-            icon::drawUserDot(camera.apply(userDots_[i]), palette::InstOpenAI, alpha * wave);
+            Vector2 p = userDots_[i];
+            p.y -= motion::clamp01((sceneTime - 6.0f) / 3.0f) * 56.0f;
+            icon::drawUserDot(camera.apply(p), palette::InstOpenAI, alpha * wave);
         }
     }
 

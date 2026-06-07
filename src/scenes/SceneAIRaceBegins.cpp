@@ -17,12 +17,12 @@ void SceneAIRaceBegins::onEnter(StoryState& story, CompositionGuard& guard) {
     beats_.reset();
 
     institutions_ = {
-        {{layout::CX, 170}, 11, palette::InstOpenAI, "OPENAI", NodeImportance::Major},
-        {{70, 140}, 9, palette::InstDeepMind, "DEEPMIND", NodeImportance::Standard},
-        {{200, 130}, 9, palette::InstAnthropic, "ANTHROPIC", NodeImportance::Standard},
-        {{50, 220}, 9, palette::InstMeta, "META", NodeImportance::Standard},
-        {{135, 240}, 9, palette::InstMicrosoft, "MSFT", NodeImportance::Standard},
-        {{220, 225}, 9, palette::InstNvidia, "NVIDIA", NodeImportance::Standard},
+        {{layout::CX, 140}, 12, palette::InstOpenAI, "OPENAI", NodeImportance::Major},
+        {{layout::CX - 46.0f, 204}, 9, palette::InstDeepMind, "DEEPMIND", NodeImportance::Standard},
+        {{layout::CX + 46.0f, 204}, 9, palette::InstAnthropic, "ANTHROPIC", NodeImportance::Standard},
+        {{layout::CX - 58.0f, 276}, 9, palette::InstMeta, "META", NodeImportance::Standard},
+        {{layout::CX, 300}, 9, palette::InstMicrosoft, "MSFT", NodeImportance::Standard},
+        {{layout::CX + 58.0f, 276}, 9, palette::InstNvidia, "NVIDIA", NodeImportance::Standard},
     };
 
     network_.clear();
@@ -69,10 +69,13 @@ void SceneAIRaceBegins::draw(float sceneTime, float alpha, CameraRig& /*camera*/
     icon::drawGridBackground(sceneTime, alpha);
     icon::drawMapContour(sceneTime, alpha);
 
-    DrawText("THE AI RACE", layout::CX - 28, layout::CAPTION_Y, 7,
+    DrawText("THE AI RACE", layout::CX - 48, layout::HEADER_Y, 10,
              palette::WithAlpha(palette::ArchiveText, alpha));
-    DrawText("BEGINS.", layout::CX - 22, layout::CAPTION_Y + 12, 7,
+    DrawText("BEGINS.", layout::CX - 28, layout::HEADER_Y + 16, 9,
              palette::WithAlpha(palette::ResearchBlue, alpha));
+
+    DrawLine(layout::CX, 154, layout::CX, 330,
+             palette::WithAlpha(palette::ArchiveMuted, alpha * 0.25f));
 
     const float networkT = motion::smoothstep(0.5f, 3.5f, sceneTime);
     for (auto& e : network_) { e.setAlpha(alpha * networkT * 0.65f); e.draw(sceneTime); }
@@ -86,12 +89,12 @@ void SceneAIRaceBegins::draw(float sceneTime, float alpha, CameraRig& /*camera*/
 
     if (beats_.passed("end_card", sceneTime)) {
         const float finale = motion::smoothstep(7.0f, 8.5f, sceneTime) * alpha;
-        DrawRectangle(20, 360, 230, 40, palette::WithAlpha(palette::ArchiveGraphite, 0.92f * finale));
-        DrawRectangleLines(20, 360, 230, 40, palette::WithAlpha(palette::ResearchBlue, finale));
-        DrawText("THE MODERN AI RACE", 38, 368, 5, palette::WithAlpha(palette::ArchiveText, finale));
-        DrawText("HAD BEGUN.", 38, 378, 5, palette::WithAlpha(palette::ArchiveText, finale));
-        DrawText("FOUNDERCORE", 38, 390, 5, palette::WithAlpha(palette::CapitalGold, finale));
-        DrawText("TECH HISTORY AS CIVILIZATION", 38, 398, 4,
+        DrawRectangle(22, 356, 226, 54, palette::WithAlpha(palette::ArchiveGraphite, 0.92f * finale));
+        DrawRectangleLines(22, 356, 226, 54, palette::WithAlpha(palette::ResearchBlue, finale));
+        DrawText("THE MODERN AI RACE", 38, 365, 6, palette::WithAlpha(palette::ArchiveText, finale));
+        DrawText("HAD BEGUN.", 38, 378, 6, palette::WithAlpha(palette::ArchiveText, finale));
+        DrawText("FOUNDERCORE", 38, 393, 5, palette::WithAlpha(palette::CapitalGold, finale));
+        DrawText("TECH HISTORY AS CIVILIZATION", 38, 401, 4,
                  palette::WithAlpha(palette::ArchiveMuted, finale));
     }
 

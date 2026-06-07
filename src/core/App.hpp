@@ -13,6 +13,7 @@ struct AppConfig {
     int targetFps = 60;
     bool exportMode = false;
     bool attractLoop = true;
+    bool subtitles = false;
     float tempoSpeed = 1.0f;
     std::string exportDir = "export/frames";
     float exportFps = 30.0f;
@@ -28,6 +29,7 @@ public:
 private:
     void handleInput();
     void drawHud();
+    void drawSubtitles();
 
     AppConfig config_;
     PixelCanvas canvas_;

@@ -17,10 +17,10 @@ void SceneBeforeAIRace::onEnter(StoryState& story, CompositionGuard& guard) {
     beats_.reset();
 
     towers_ = {
-        {layout::towerBase(0), 30, 56, palette::InstGoogle, palette::InstGoogle, "GOOGLE"},
-        {layout::towerBase(1), 28, 54, palette::InstMeta, palette::InstMeta, "META"},
-        {layout::towerBase(2), 30, 56, palette::InstMicrosoft, palette::InstMicrosoft, "MSFT"},
-        {layout::towerBase(3), 28, 54, palette::InstAmazon, palette::InstAmazon, "AMZN"},
+        {{layout::CX, 338}, 46, 148, palette::InstGoogle, palette::InstGoogle, "GOOGLE"},
+        {{78, 370}, 34, 118, palette::InstMeta, palette::InstMeta, "META"},
+        {{192, 374}, 34, 122, palette::InstMicrosoft, palette::InstMicrosoft, "MSFT"},
+        {{layout::CX, 430}, 40, 86, palette::InstAmazon, palette::InstAmazon, "AMZN"},
     };
     timeline_.setActiveYear(2015);
 }
@@ -37,10 +37,18 @@ void SceneBeforeAIRace::draw(float sceneTime, float alpha, CameraRig& /*camera*/
     icon::drawGridBackground(sceneTime, alpha);
     icon::drawHorizonLine(layout::HORIZON_Y + 20, palette::ArchiveMuted, 0.5f * alpha);
 
-    DrawText("2015: AI LIVED", layout::CX - 36, layout::CAPTION_Y, 6,
+    DrawText("REWIND TO 2015", layout::CX - 50, layout::HEADER_Y, 8,
              palette::WithAlpha(palette::ArchiveText, alpha));
-    DrawText("INSIDE THE GIANTS.", layout::CX - 48, layout::CAPTION_Y + 10, 6,
+    DrawText("AI BEHIND WALLS", layout::CX - 48, layout::HEADER_Y + 14, 8,
              palette::WithAlpha(palette::ResearchBlueDim, alpha));
+
+    const float rewind = motion::smoothstep(0.0f, 1.3f, sceneTime);
+    DrawLine(layout::CX, 78, layout::CX, 168,
+             palette::WithAlpha(palette::ArchiveMuted, alpha * (1.0f - rewind * 0.35f)));
+    DrawText("2022", layout::CX - 12, 78, 5, palette::WithAlpha(palette::AlertRed, alpha * (1.0f - rewind)));
+    DrawText("2015", layout::CX - 12, 150, 6, palette::WithAlpha(palette::ArchiveText, alpha));
+    DrawCircle(layout::CX, px::snap(78.0f + rewind * 72.0f), 4,
+               palette::WithAlpha(palette::ResearchBlue, alpha));
 
     for (size_t i = 0; i < towers_.size(); ++i) {
         const float t = motion::delayedLerp(0.0f, 1.0f, sceneTime, 0.4f + i * 0.25f, 0.5f);

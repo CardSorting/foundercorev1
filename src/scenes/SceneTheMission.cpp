@@ -23,7 +23,7 @@ void SceneTheMission::onEnter(StoryState& story, CompositionGuard& guard) {
         {"ALIGN", 2.094f, palette::ComputeGreen},
         {"HUMAN", 4.189f, palette::NeutralPaperBar},
     };
-    paperPositions_ = {{40, 140}, {230, 130}, {50, 260}, {220, 270}, {layout::CX, 300}};
+    paperPositions_ = {{104, 132}, {166, 152}, {94, 286}, {176, 308}, {layout::CX, 340}};
 
     edges_.clear();
     for (const auto& p : paperPositions_) {
@@ -51,7 +51,9 @@ void SceneTheMission::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
                            const StoryState& /*story*/) {
     icon::drawGridBackground(sceneTime, alpha);
 
-    DrawText("BUILD AGI SAFELY.", layout::CX - 42, layout::CAPTION_Y, 6,
+    DrawText("THE MISSION", layout::CX - 44, layout::HEADER_Y, 8,
+             palette::WithAlpha(palette::ArchiveText, alpha));
+    DrawText("BUILD AGI SAFELY.", layout::CX - 48, layout::HEADER_Y + 14, 7,
              palette::WithAlpha(palette::ArchiveText, alpha));
 
     for (auto& e : edges_) { e.setAlpha(alpha * 0.7f); e.draw(sceneTime); }
@@ -61,11 +63,13 @@ void SceneTheMission::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
     }
 
     const float orbitSpeed = beats_.passed("orbit_slow", sceneTime) ? 0.12f : 0.25f;
-    DrawCircleLines(layout::CX, layout::FOCAL_Y, 40, palette::WithAlpha(palette::ResearchBlueDim, 0.2f * alpha));
+    DrawLine(layout::CX, layout::CENTER_TOP, layout::CX, layout::CENTER_BOTTOM - 12,
+             palette::WithAlpha(palette::ResearchBlueDim, 0.22f * alpha));
     for (const auto& card : cards_) {
         if (!beats_.passed("mission_cards", sceneTime)) continue;
         const float angle = sceneTime * orbitSpeed + card.phase;
-        Vector2 pos = {layout::CX + std::cos(angle) * 40.0f, layout::FOCAL_Y + std::sin(angle) * 18.0f};
+        Vector2 pos = {layout::CX + std::cos(angle) * 30.0f,
+                       layout::FOCAL_Y + std::sin(angle) * 74.0f};
         icon::drawDoctrineCard(pos, card.label, card.accent, alpha);
     }
 

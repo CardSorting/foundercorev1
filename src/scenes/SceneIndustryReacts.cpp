@@ -16,16 +16,16 @@ void SceneIndustryReacts::onEnter(StoryState& story, CompositionGuard& guard) {
     beats_.reset();
 
     towers_ = {
-        {layout::towerBase(0), 26, 48, palette::InstGoogle, palette::AlertRed, "GOOGLE"},
-        {layout::towerBase(1), 24, 46, palette::InstMeta, palette::AlertYellow, "META"},
-        {layout::towerBase(2), 26, 48, palette::InstMicrosoft, palette::AlertRed, "MSFT"},
-        {layout::towerBase(3), 24, 46, palette::InstAmazon, palette::AlertYellow, "AMZN"},
+        {{layout::CX, 286}, 34, 104, palette::InstGoogle, palette::AlertRed, "GOOGLE"},
+        {{82, 324}, 28, 82, palette::InstMeta, palette::AlertYellow, "META"},
+        {{188, 324}, 28, 82, palette::InstMicrosoft, palette::AlertRed, "MSFT"},
+        {{layout::CX, 378}, 32, 72, palette::InstAmazon, palette::AlertYellow, "AMZN"},
     };
 
     startups_.clear();
-    for (int c = 0; c < 4; ++c) {
+    for (int row = 0; row < 4; ++row) {
         for (int i = 0; i < 3; ++i) {
-            Vector2 pos = guard.clusterPos({layout::CX, 180.0f + c * 28.0f}, i, 3, 22.0f);
+            Vector2 pos = {layout::CX + (i - 1) * 42.0f, 430.0f - row * 34.0f};
             startups_.emplace_back(pos, 4, palette::InstOpenAI, "AI", NodeImportance::Minor);
             startups_.back().setDrawProgress(0.0f);
         }
@@ -33,7 +33,8 @@ void SceneIndustryReacts::onEnter(StoryState& story, CompositionGuard& guard) {
 
     capitalLines_.clear();
     for (size_t i = 0; i < startups_.size(); ++i) {
-        capitalLines_.emplace_back(Vector2{20, 80}, startups_[i].position(),
+        const float x = (i % 2 == 0) ? 28.0f : 242.0f;
+        capitalLines_.emplace_back(Vector2{x, 112.0f + static_cast<float>(i % 4) * 18.0f}, startups_[i].position(),
                                    palette::CapitalGold, EdgeKind::Capital);
         capitalLines_.back().setDrawProgress(0.0f);
     }
@@ -65,15 +66,17 @@ void SceneIndustryReacts::draw(float sceneTime, float alpha, CameraRig& /*camera
                                const StoryState& story) {
     icon::drawGridBackground(sceneTime, alpha);
 
-    DrawText("THE INDUSTRY", layout::CX - 32, layout::CAPTION_Y, 6,
+    DrawText("EVERYONE", layout::CX - 38, layout::HEADER_Y, 10,
              palette::WithAlpha(palette::AlertRed, alpha));
-    DrawText("PANICKED.", layout::CX - 28, layout::CAPTION_Y + 10, 6,
+    DrawText("PIVOTS.", layout::CX - 28, layout::HEADER_Y + 16, 9,
              palette::WithAlpha(palette::ArchiveText, alpha));
 
     if (beats_.passed("alert_sweep", sceneTime)) {
-        const float sweep = motion::loop(sceneTime * 0.8f, 1.0f);
-        DrawRectangle(0, 0, px::snap(sweep * px::VW), px::VH,
-                      palette::WithAlpha(palette::AlertRed, alpha * 0.1f * story.tensionLevel));
+        for (int i = 0; i < 5; ++i) {
+            const float drop = motion::loop(sceneTime * 0.7f + i * 0.16f, 1.0f);
+            DrawRectangle(26 + i * 46, px::snap(76.0f + drop * 126.0f), 28, 10,
+                          palette::WithAlpha(palette::AlertRed, alpha * 0.18f * story.tensionLevel));
+        }
     }
 
     for (const auto& t : towers_) {

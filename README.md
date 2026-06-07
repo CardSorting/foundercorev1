@@ -42,10 +42,16 @@ cmake --build build
 
 ```bash
 ./build/airace_pilot --export --export-dir export/frames --export-fps 30
+./build/airace_pilot --tiktok --subtitles
+./build/airace_pilot --shorts --subtitles
+./build/airace_pilot --reels --subtitles
 
 ffmpeg -framerate 30 -i export/frames/frame_%06d.png \
   -c:v libx264 -pix_fmt yuv420p -crf 18 openai_pilot_916.mp4
 ```
+
+All export profiles render 1080×1920 from the 270×480 virtual canvas with point
+filtering. `--subtitles` places narration cues in the caption-safe context zone.
 
 ## Story Structure
 
@@ -64,6 +70,10 @@ ffmpeg -framerate 30 -i export/frames/frame_%06d.png \
 | 8 | The AI Race Begins | 9s | What new era began? |
 
 ## Visual Language
+
+Frames are composed as top headline, center visual object, and bottom context.
+The center vertical band carries the dominant motion so the story reads on a
+phone in under one second.
 
 | Symbol | Meaning |
 |--------|---------|

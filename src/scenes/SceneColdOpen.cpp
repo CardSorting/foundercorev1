@@ -24,15 +24,17 @@ void SceneColdOpen::onEnter(StoryState& story, CompositionGuard& guard) {
     events_.push({VisualEventType::TriggerShockwave, 3.0f, layout::focal(), {}, palette::ArchiveText, "", 1.0f});
 
     towers_ = {
-        {layout::towerBase(0), 28, 52, palette::InstGoogle, palette::AlertRed, "GOOGLE"},
-        {layout::towerBase(1), 26, 50, palette::InstMeta, palette::AlertYellow, "META"},
-        {layout::towerBase(2), 28, 52, palette::InstMicrosoft, palette::AlertRed, "MSFT"},
-        {layout::towerBase(3), 26, 50, palette::InstAmazon, palette::AlertYellow, "AMZN"},
+        {{76, 310}, 34, 96, palette::InstGoogle, palette::AlertRed, "GOOGLE"},
+        {{194, 306}, 34, 100, palette::InstMeta, palette::AlertYellow, "META"},
+        {{112, 334}, 30, 76, palette::InstMicrosoft, palette::AlertRed, "MSFT"},
+        {{158, 338}, 30, 72, palette::InstAmazon, palette::AlertYellow, "AMZN"},
     };
 
     startups_.clear();
     for (int i = 0; i < 16; ++i) {
-        startups_.push_back(guard.clusterPos({layout::CX, 220.0f}, i, 16, 18.0f));
+        const float col = static_cast<float>((i % 4) - 1.5f);
+        const float row = static_cast<float>(i / 4);
+        startups_.push_back({layout::CX + col * 22.0f, 322.0f - row * 18.0f});
     }
 
     timeline_.setActiveYear(2022);
@@ -59,18 +61,26 @@ void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
     DrawRectangle(0, 0, px::VW, px::VH,
                   palette::WithAlpha(palette::AlertRed, alpha * flash * 0.08f * story.tensionLevel));
 
-    // Hook — instant read
-    DrawText("ONE CHATBOT", layout::CX - 38, 52, 8, palette::WithAlpha(palette::ArchiveText, alpha));
-    DrawText("CHANGED TECH.", layout::CX - 42, 64, 8, palette::WithAlpha(palette::CapitalGold, alpha));
+    // Hook — instant read in the top zone.
+    DrawText("ONE CHATBOT", layout::CX - 48, layout::HEADER_Y, 10,
+             palette::WithAlpha(palette::ArchiveText, alpha));
+    DrawText("CHANGED TECH.", layout::CX - 52, layout::HEADER_Y + 16, 10,
+             palette::WithAlpha(palette::CapitalGold, alpha));
 
     const float towerT = motion::smoothstep(0.3f, 0.8f, sceneTime);
     for (size_t i = 0; i < towers_.size(); ++i) {
         icon::drawInstitutionTower(towers_[i].base, towers_[i].width, towers_[i].height,
                                    towers_[i].body, towers_[i].accent, sceneTime + i,
-                                   flash, alpha * towerT);
+                                   flash, alpha * towerT * 0.55f);
         icon::drawAlertPanel({towers_[i].base.x - 8, towers_[i].base.y - towers_[i].height - 14},
                              16, 10, flash, alpha * towerT);
     }
+
+    const Rectangle terminal = {34, 138, 202, 92};
+    icon::drawChatWindow(terminal, "What changed tech?", 18,
+                         motion::pulse(sceneTime, 1.5f), alpha);
+    DrawText("PUBLIC AI", layout::CX - 22, 242, 6,
+             palette::WithAlpha(palette::ArchiveText, alpha * motion::smoothstep(0.6f, 1.1f, sceneTime)));
 
     const float startupT = motion::smoothstep(1.0f, 2.5f, sceneTime);
     for (size_t i = 0; i < startups_.size(); ++i) {
@@ -80,10 +90,9 @@ void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
     }
 
     if (beats_.passed("capital_flood", sceneTime)) {
-        for (int i = 0; i < 6; ++i) {
-            const float t = motion::loop(sceneTime + i * 0.2f, 0.8f);
-            Vector2 from = {20.0f, 100.0f + i * 12.0f};
-            Vector2 to = {layout::CX + (i - 3) * 20.0f, 200.0f};
+        for (int i = 0; i < 8; ++i) {
+            Vector2 from = {28.0f + i * 22.0f, 96.0f};
+            Vector2 to = {layout::CX + (i - 3.5f) * 15.0f, 336.0f};
             AnimatedEdge e(from, to, palette::CapitalGold, EdgeKind::Capital);
             e.setAlpha(alpha * story.capitalIntensity);
             e.update(0.016f, sceneTime);
@@ -93,8 +102,9 @@ void SceneColdOpen::draw(float sceneTime, float alpha, CameraRig& /*camera*/,
 
     if (beats_.passed("chat_multiply", sceneTime)) {
         for (int i = 0; i < 5; ++i) {
-            icon::drawChatWindow({40.0f + i * 38.0f, 120.0f, 34, 22}, "...", 3,
-                                 motion::pulse(sceneTime + i, 2.0f), alpha * 0.7f);
+            const float y = 120.0f + i * 34.0f - motion::loop(sceneTime + i * 0.1f, 1.0f) * 22.0f;
+            icon::drawDoctrineCard({layout::CX + ((i % 2) ? 74.0f : -74.0f), y},
+                                   "...", palette::InstOpenAI, alpha * 0.55f);
         }
     }
 

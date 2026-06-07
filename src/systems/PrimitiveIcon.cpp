@@ -30,10 +30,10 @@ void drawHorizonLine(int y, Color color, float alpha) {
 }
 
 void drawMapContour(float time, float alpha) {
-    // Abstract continent blobs — low opacity museum map
-    const Vector2 blobs[] = {{80, 160}, {160, 180}, {240, 150}, {320, 170}, {400, 155}, {440, 175}};
+    // Abstract hierarchy-map blobs — low opacity and kept inside the vertical center band.
+    const Vector2 blobs[] = {{112, 150}, {150, 176}, {124, 224}, {164, 262}, {138, 306}, {184, 338}};
     for (int i = 0; i < 6; ++i) {
-        const float r = 28.0f + 4.0f * std::sin(time * 0.2f + i);
+        const float r = 18.0f + 3.0f * std::sin(time * 0.2f + i);
         DrawCircleV(blobs[i], r, palette::WithAlpha(palette::ArchiveGraphite, 0.35f * alpha));
     }
 }
